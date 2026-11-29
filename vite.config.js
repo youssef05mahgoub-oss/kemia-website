@@ -27,6 +27,7 @@ function kemiaPages() {
       // Arabic page lives one folder down, so every relative URL gains a "../".
       let ar = localize(String(en.source), 'ar')
         .replace(/(href|src|content)="\.\/(?!ar\/)/g, '$1="../')
+        .replace(/srcset="([^"]*)"/g, (m, v) => `srcset="${v.replace(/(^|,\s*)\.\//g, '$1../')}"`)
         .replace(/href="\.\.\/ar\/" hreflang="ar"/g, 'href="../" hreflang="en"')
         .replace(/href="\.\/ar\/" hreflang="ar"/g, 'href="../" hreflang="en"');
       this.emitFile({ type: 'asset', fileName: 'ar/index.html', source: ar });

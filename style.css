@@ -434,51 +434,10 @@ body[data-theme='dark'] .demo__points i { color: var(--elixir); }
 .card__type { padding: 0 8px; margin-top: 20px; color: var(--molten-sm); }
 .card__art { position: relative; height: clamp(220px, 26vw, 360px); border-radius: 16px; overflow: hidden; }
 
-/* Card art 1: chat bubbles on molten */
-.art-chat { background: radial-gradient(120% 120% at 20% 0%, #ff8a5c 0%, var(--molten) 40%, #b81f00 100%); display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 0 12%; }
-.art-chat span { height: 34px; border-radius: 18px; background: rgba(255,255,255,.92); width: 62%; box-shadow: 0 10px 30px rgba(120, 20, 0, .35); transition: transform .8s var(--ease-out); }
-.art-chat span:nth-child(even) { align-self: flex-end; background: var(--ink); width: 48%; }
-.art-chat span:nth-child(3) { width: 72%; }
-.card:hover .art-chat span:nth-child(odd) { transform: translateX(10px); }
-.card:hover .art-chat span:nth-child(even) { transform: translateX(-10px); }
-
-/* Card art 2: material tiles */
-.art-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 8px; background: var(--paper-2); }
-.art-tiles span { border-radius: 10px; transition: transform .8s var(--ease-out); }
-.art-tiles span:nth-child(1) { background: linear-gradient(135deg, #d9cbb3, #a99372); }
-.art-tiles span:nth-child(2) { background: repeating-linear-gradient(90deg, #8a6a4a 0 6px, #7a5b3d 6px 12px); }
-.art-tiles span:nth-child(3) { background: var(--ink); }
-.art-tiles span:nth-child(4) { background: linear-gradient(160deg, #f4f2ec, #cfcabd); }
-.art-tiles span:nth-child(5) { background: radial-gradient(circle at 30% 30%, #f6e2a8, var(--gold) 60%, #8c6a1c); }
-.art-tiles span:nth-child(6) { background: repeating-linear-gradient(45deg, #2a2a2c 0 4px, #1a1a1b 4px 8px); }
-.art-tiles span:nth-child(7) { background: linear-gradient(135deg, #b9c3c6, #6f7c80); }
-.art-tiles span:nth-child(8) { background: var(--molten); }
-.art-tiles span:nth-child(9) { background: linear-gradient(135deg, #efe7da, #d6c7ad); }
-.card:hover .art-tiles span:nth-child(odd) { transform: scale(.92) rotate(-3deg); }
-
-/* Card art 3: vertical clips */
-.art-clips { background: var(--ink); display: flex; align-items: center; justify-content: center; gap: 10px; perspective: 600px; }
-.art-clips span { width: 15%; aspect-ratio: 9 / 16; border-radius: 10px; transition: transform .8s var(--ease-out); position: relative; overflow: hidden; }
-.art-clips span::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: 14%; height: 8%; border-radius: 3px; background: #fff; box-shadow: 0 -12px 0 -2px rgba(255,255,255,.5); }
-.art-clips span:nth-child(1) { background: linear-gradient(180deg, #3a3a3e, #121214); transform: rotateY(28deg) translateZ(-40px); }
-.art-clips span:nth-child(2) { background: linear-gradient(180deg, var(--elixir), #2a7b86); transform: rotateY(16deg) translateZ(-10px); }
-.art-clips span:nth-child(3) { background: linear-gradient(180deg, #ff8a5c, var(--molten)); width: 19%; }
-.art-clips span:nth-child(4) { background: linear-gradient(180deg, #f6e2a8, var(--gold)); transform: rotateY(-16deg) translateZ(-10px); }
-.art-clips span:nth-child(5) { background: linear-gradient(180deg, #eeece6, #b7b3a8); transform: rotateY(-28deg) translateZ(-40px); }
-.card:hover .art-clips span { transform: none; }
-
-/* Card art 4: orbit */
-.art-orbit { background: radial-gradient(circle at 50% 50%, #26262a, #0c0c0d 70%); display: grid; place-items: center; }
-.art-orbit b { width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #c9ccd1 30%, #5d6066 70%, #1b1c1f); box-shadow: 0 0 60px rgba(255, 74, 28, .45); }
-.art-orbit span { position: absolute; left: 50%; top: 50%; border: 1px dashed rgba(238,236,230,.22); border-radius: 50%; animation: spin 18s linear infinite; }
-.art-orbit span::after { content: ''; position: absolute; top: -7px; left: 50%; margin-left: -7px; width: 14px; height: 14px; border-radius: 4px; background: var(--molten); }
-.art-orbit span:nth-of-type(1) { width: 150px; height: 150px; margin: -75px; }
-.art-orbit span:nth-of-type(2) { width: 230px; height: 230px; margin: -115px; animation-duration: 26s; animation-direction: reverse; }
-.art-orbit span:nth-of-type(2)::after { background: var(--elixir); }
-.art-orbit span:nth-of-type(3) { width: 310px; height: 310px; margin: -155px; animation-duration: 34s; }
-.art-orbit span:nth-of-type(3)::after { background: var(--gold); }
-.art-orbit span:nth-of-type(4) { width: 390px; height: 390px; margin: -195px; animation-duration: 44s; animation-direction: reverse; }
-.art-orbit span:nth-of-type(4)::after { background: var(--paper); }
+/* Card art: Higgsfield stills (work/*.webp) */
+.card__art--photo { background: var(--paper-2); }
+.card__art--photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
+.card:hover .card__art--photo img { transform: scale(1.045); }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* Stats */
