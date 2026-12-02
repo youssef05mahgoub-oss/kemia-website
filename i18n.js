@@ -194,11 +194,14 @@ export const T = {
     'form.err': 'Something went wrong on our side.',
     'form.mailit': 'Send it by email instead',
     'form.alt': 'Prefer email?',
+    'form.consent': 'We only use your details to reply to you.',
+    'form.privacyLink': 'Privacy policy',
     'form.required': 'Please add your name and WhatsApp number.',
 
     'foot.tag': 'AI studio — Cairo, Egypt',
     'foot.made': 'Made with alchemy in Cairo.',
     'foot.rights': '© 2026 KEMIA. All rights reserved.',
+    'foot.privacy': 'Privacy',
   },
 
   ar: {
@@ -380,10 +383,13 @@ export const T = {
     'form.err': 'في حاجة غلط حصلت عندنا.',
     'form.mailit': 'ابعتها لنا على الإيميل بدالها',
     'form.alt': 'تحب تكلمنا على الإيميل؟',
+    'form.consent': 'بنستخدم بياناتك بس عشان نرد عليك.',
+    'form.privacyLink': 'سياسة الخصوصية',
     'form.required': 'اكتب اسمك ورقم الواتساب لو سمحت.',
 
     'foot.tag': 'استوديو ذكاء اصطناعي في القاهرة',
     'foot.made': 'معمول بحب وشوية كيمياء في القاهرة.',
     'foot.rights': '© 2026 كيميا. كل الحقوق محفوظة.',
+    'foot.privacy': 'الخصوصية',
   },
 };

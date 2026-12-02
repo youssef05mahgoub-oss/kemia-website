@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import { readFileSync, existsSync } from 'node:fs';
 import { T } from './i18n.js';
 import { esc, servicesHTML, chipsHTML, headHTML, robotsTxt, sitemapXml } from './render.js';
+import { privacyHTML } from './privacy.js';
 
 // Fills every [data-i18n] element, the service tiles and the <head> for one language,
 // so search engines (and visitors without JavaScript) get the full text of each page.
@@ -29,8 +30,16 @@ function kemiaPages() {
         .replace(/(href|src|content)="\.\/(?!ar\/)/g, '$1="../')
         .replace(/srcset="([^"]*)"/g, (m, v) => `srcset="${v.replace(/(^|,\s*)\.\//g, '$1../')}"`)
         .replace(/href="\.\.\/ar\/" hreflang="ar"/g, 'href="../" hreflang="en"')
-        .replace(/href="\.\/ar\/" hreflang="ar"/g, 'href="../" hreflang="en"');
+        .replace(/href="\.\/ar\/" hreflang="ar"/g, 'href="../" hreflang="en"')
+        .replace(/href="\.\.\/privacy\/"/g, 'href="./privacy/"');
       this.emitFile({ type: 'asset', fileName: 'ar/index.html', source: ar });
+      this.emitFile({ type: 'asset', fileName: 'privacy/index.html', source: privacyHTML('en') });
+      this.emitFile({ type: 'asset', fileName: 'ar/privacy/index.html', source: privacyHTML('ar') });
+      for (const [name, src] of [
+        ['manrope.woff2', 'node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2'],
+        ['plex-arabic-400.woff2', 'node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2'],
+        ['plex-arabic-600.woff2', 'node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2'],
+      ]) this.emitFile({ type: 'asset', fileName: `fonts/${name}`, source: readFileSync(src) });
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robotsTxt() });
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemapXml(new Date().toISOString().slice(0, 10)) });
       for (const f of ['apple-touch-icon.png', 'kemia-logo.svg', 'kemia-mark.svg', 'favicon.svg']) {

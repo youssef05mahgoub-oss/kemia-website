@@ -109,6 +109,8 @@ export function sitemapXml(date) {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${entry(SITE)}
 ${entry(`${SITE}ar/`)}
+  <url><loc>${SITE}privacy/</loc><lastmod>${date}</lastmod></url>
+  <url><loc>${SITE}ar/privacy/</loc><lastmod>${date}</lastmod></url>
 </urlset>
 `;
 }
