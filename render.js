@@ -52,6 +52,7 @@ export function headHTML(lang) {
         slogan: lang === 'ar' ? 'بنحوّل الروتين لدهب.' : 'We turn busywork into gold.',
         address: { '@type': 'PostalAddress', addressLocality: 'Cairo', addressCountry: 'EG' },
         areaServed: { '@type': 'Country', name: 'Egypt' },
+        email: 'kemialabs@gmail.com',
         knowsLanguage: ['ar', 'en'],
         hasOfferCatalog: {
           '@type': 'OfferCatalog',

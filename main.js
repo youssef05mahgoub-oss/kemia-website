@@ -5,6 +5,7 @@ import { T } from './i18n.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const CONTACT_EMAIL = 'kemialabs@gmail.com';
 const WEBHOOK = 'https://vmi3330209.contaboserver.net/webhook/kemia-website-lead';
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
@@ -458,8 +459,15 @@ form.addEventListener('submit', async (e) => {
     status.textContent = t['form.ok'];
     gsap.fromTo(status, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6 });
   } catch (err) {
+    // Never lose the lead: offer the same details as a ready-to-send email.
     status.className = 'form__status err';
-    status.textContent = t['form.err'];
+    status.textContent = `${t['form.err']} `;
+    const body = [`Name: ${payload.name}`, `Business: ${payload.business}`, `WhatsApp: ${payload.phone}`,
+      `Email: ${payload.email}`, `Services: ${payload.services}`, '', payload.message].join('\n');
+    const a = document.createElement('a');
+    a.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`KEMIA website: ${payload.name}`)}&body=${encodeURIComponent(body)}`;
+    a.textContent = t['form.mailit'];
+    status.appendChild(a);
   } finally {
     btn.disabled = false;
     label.textContent = t['form.send'];

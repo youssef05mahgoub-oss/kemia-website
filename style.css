@@ -522,6 +522,10 @@ body[data-theme='dark'] .demo__points i { color: var(--elixir); }
 .form__status { font-size: 14px; color: rgba(238,236,230,.7); max-width: 320px; }
 .form__status.ok { color: var(--elixir); }
 .form__status.err { color: #ff8a7a; }
+.form__status a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.form__alt { margin-top: 18px; font-size: 14px; color: rgba(238,236,230,.6); }
+.form__alt a { color: var(--paper, #EEECE6); text-decoration: underline; text-underline-offset: 3px; display: inline-block; padding: 10px 0; }
+.form__alt a:hover { color: var(--molten, #FF4A1C); }
 
 /* Footer */
 .footer { padding: 60px var(--pad) 28px; overflow: hidden; }

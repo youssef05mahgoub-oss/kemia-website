@@ -191,7 +191,9 @@ export const T = {
     'form.send': 'Send the formula',
     'form.sending': 'Sending…',
     'form.ok': 'Received. We will reply on WhatsApp within 24 hours.',
-    'form.err': 'Something went wrong. Please try again in a minute.',
+    'form.err': 'Something went wrong on our side.',
+    'form.mailit': 'Send it by email instead',
+    'form.alt': 'Prefer email?',
     'form.required': 'Please add your name and WhatsApp number.',
 
     'foot.tag': 'AI studio — Cairo, Egypt',
@@ -375,7 +377,9 @@ export const T = {
     'form.send': 'ابعت الطلب',
     'form.sending': 'بنبعت…',
     'form.ok': 'وصلنا طلبك! هنكلمك على الواتساب خلال 24 ساعة.',
-    'form.err': 'في حاجة غلط حصلت. جرّب تاني كمان دقيقة.',
+    'form.err': 'في حاجة غلط حصلت عندنا.',
+    'form.mailit': 'ابعتها لنا على الإيميل بدالها',
+    'form.alt': 'تحب تكلمنا على الإيميل؟',
     'form.required': 'اكتب اسمك ورقم الواتساب لو سمحت.',
 
     'foot.tag': 'استوديو ذكاء اصطناعي في القاهرة',
