@@ -3,7 +3,8 @@
 import { SITE, esc } from './render.js';
 
 export const CONTACT_EMAIL = 'kemialabs@gmail.com';
-export const PRIVACY_UPDATED = { en: '2 December 2026', ar: '2 ديسمبر 2026' };
+export const PRIVACY_UPDATED = { en: '3 December 2026', ar: '3 ديسمبر 2026' };
+const ANALYTICS = `<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2d0a3e9093d84fa8bf7dcdd42dcec75d"}'></script>`;
 
 const P = {
   en: {
@@ -18,6 +19,7 @@ const P = {
         '<b>What you type into the contact form:</b> your name, business name, WhatsApp number, email (optional), the services you pick and your message.',
         '<b>Added automatically when you send the form:</b> the page and language you used, the time you sent it, how long the form took to fill in, and your IP address. We use these only to stop spam and fake submissions.',
         '<b>When you visit:</b> our host, GitHub Pages, keeps standard technical logs (such as IP addresses) to run and protect its service.',
+        '<b>Visit statistics:</b> we use Cloudflare Web Analytics to count visits, see which pages are read and how fast they load. It sets no cookies, does not build a profile of you and does not follow you to other sites.',
         'The site sets no cookies and has no advertising trackers.',
       ]],
       ['Why we use it', [
@@ -29,6 +31,7 @@ const P = {
         '<b>Our automation server</b> (n8n, hosted by Contabo) receives the form.',
         '<b>Google</b> stores your request in a Google Sheet only our team can open, and sends us an email notification through Gmail.',
         '<b>GitHub</b> hosts this website.',
+        '<b>Cloudflare</b> counts visits anonymously (Web Analytics).',
         '<b>WhatsApp (Meta)</b>, when we message you there.',
         'These companies may store data outside Egypt, under their own security and privacy terms.',
       ]],
@@ -47,7 +50,7 @@ const P = {
         'This website is meant for business owners and is not aimed at anyone under 18.',
       ]],
       ['Changes', [
-        'If we change how we use your details (for example, adding website analytics), we will update this page and the date at the top.',
+        'If we change how we use your details, we will update this page and the date at the top.',
       ]],
     ],
     contact: `Questions? <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`,
@@ -64,6 +67,7 @@ const P = {
         '<b>اللي بتكتبه في فورم التواصل:</b> اسمك، اسم البيزنس، رقم الواتساب، الإيميل (اختياري)، الخدمات اللي اخترتها، ورسالتك.',
         '<b>بيتضاف تلقائياً لما تبعت الفورم:</b> الصفحة واللغة اللي استخدمتها، وقت الإرسال، الوقت اللي خدته في ملء الفورم، وعنوان الـ IP بتاعك. بنستخدمهم بس عشان نوقف السبام والطلبات المزيفة.',
         '<b>لما تزور الموقع:</b> الاستضافة بتاعتنا (GitHub Pages) بتحتفظ بسجلات تقنية عادية (زي عناوين الـ IP) عشان تشغّل وتحمي خدمتها.',
+        '<b>إحصائيات الزيارات:</b> بنستخدم Cloudflare Web Analytics عشان نعرف عدد الزيارات، الصفحات اللي بتتقري، وسرعة تحميلها. مش بيستخدم كوكيز، ومش بيعمل ملف عنك، ومش بيتابعك على مواقع تانية.',
         'الموقع مش بيستخدم كوكيز ومفيهوش أي أدوات تتبع إعلانية.',
       ]],
       ['بنستخدمها ليه', [
@@ -75,6 +79,7 @@ const P = {
         '<b>سيرفر الأوتوميشن بتاعنا</b> (n8n، مستضاف عند Contabo) هو اللي بيستقبل الفورم.',
         '<b>جوجل</b> بتحفظ طلبك في Google Sheet محدش يقدر يفتحه غير فريقنا، وبتبعتلنا إشعار بالإيميل عن طريق Gmail.',
         '<b>GitHub</b> بيستضيف الموقع.',
+        '<b>Cloudflare</b> بيعد الزيارات من غير ما يعرف أنت مين (Web Analytics).',
         '<b>واتساب (Meta)</b> لما نكلمك هناك.',
         'الشركات دي ممكن تحفظ البيانات خارج مصر، حسب شروط الأمان والخصوصية الخاصة بيها.',
       ]],
@@ -93,7 +98,7 @@ const P = {
         'الموقع ده معمول لأصحاب البيزنس، ومش موجّه لأي حد أقل من 18 سنة.',
       ]],
       ['التعديلات', [
-        'لو غيّرنا طريقة استخدامنا لبياناتك (مثلاً لو ضفنا أدوات تحليل للموقع)، هنحدّث الصفحة دي والتاريخ اللي فوق.',
+        'لو غيّرنا طريقة استخدامنا لبياناتك، هنحدّث الصفحة دي والتاريخ اللي فوق.',
       ]],
     ],
     contact: `عندك سؤال؟ <a href="mailto:${CONTACT_EMAIL}" dir="ltr">${CONTACT_EMAIL}</a>`,
@@ -163,6 +168,7 @@ export function privacyHTML(lang) {
     <p class="contact">${p.contact}</p>
   </main>
   <footer>${ar ? '© 2026 كيميا' : '© 2026 KEMIA'}</footer>
+  ${ANALYTICS}
 </body>
 </html>
 `;
