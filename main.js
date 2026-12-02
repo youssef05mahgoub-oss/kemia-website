@@ -404,6 +404,11 @@ function playChat() {
    Contact form -> n8n webhook
    ========================================================== */
 const form = $('[data-form]');
+// Time trap: real visitors take a few seconds to fill the form; scripts posting straight to the webhook don't send this at all.
+let formSeenAt = 0;
+const markFormSeen = () => { if (!formSeenAt) formSeenAt = Date.now(); };
+form.addEventListener('focusin', markFormSeen, { once: true });
+form.addEventListener('pointerdown', markFormSeen, { once: true });
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const t = T[lang];
@@ -436,6 +441,8 @@ form.addEventListener('submit', async (e) => {
     language: lang,
     page: location.href.split('?')[0],
     submittedAt: new Date().toISOString(),
+    website: fd.get('website') || '', // honeypot, re-checked by n8n
+    fillMs: String(formSeenAt ? Date.now() - formSeenAt : 0),
   };
   try {
     const ctrl = new AbortController();
