@@ -1,11 +1,12 @@
 {
   "name": "kemia-website",
   "version": "1.0.0",
-  "description": "KEMIA \u2014 AI studio in Cairo. Bilingual 3D website.",
+  "description": "KEMIA — AI studio in Cairo. Bilingual 3D website.",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "build": "vite build && node scripts/check-dist.mjs",
+    "preview": "vite preview",
+    "check": "node scripts/check-dist.mjs"
   },
   "keywords": [],
   "author": "",
