@@ -462,7 +462,7 @@ form.addEventListener('submit', async (e) => {
     // Never lose the lead: offer the same details as a ready-to-send email.
     status.className = 'form__status err';
     status.textContent = `${t['form.err']} `;
-    const body = [`Name: ${payload.name}`, `Business: ${payload.business}`, `WhatsApp: ${payload.phone}`,
+    const body = [`Name: ${payload.name}`, `Business: ${payload.business}`, `Phone: ${payload.phone}`,
       `Email: ${payload.email}`, `Services: ${payload.services}`, '', payload.message].join('\n');
     const a = document.createElement('a');
     a.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`KEMIA website: ${payload.name}`)}&body=${encodeURIComponent(body)}`;

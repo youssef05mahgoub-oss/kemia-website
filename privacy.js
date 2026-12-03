@@ -16,7 +16,7 @@ const P = {
     intro: 'KEMIA is an AI studio in Cairo, Egypt. This page explains, in plain words, what happens to the information you share with us through this website.',
     sections: [
       ['What we collect', [
-        '<b>What you type into the contact form:</b> your name, business name, WhatsApp number, email (optional), the services you pick and your message.',
+        '<b>What you type into the contact form:</b> your name, business name, phone number, email (optional), the services you pick and your message.',
         '<b>Added automatically when you send the form:</b> the page and language you used, the time you sent it, how long the form took to fill in, and your IP address. We use these only to stop spam and fake submissions.',
         '<b>When you visit:</b> our host, GitHub Pages, keeps standard technical logs (such as IP addresses) to run and protect its service.',
         '<b>Visit statistics:</b> we use Cloudflare Web Analytics to count visits, see which pages are read and how fast they load. It sets no cookies, does not build a profile of you and does not follow you to other sites.',
@@ -64,7 +64,7 @@ const P = {
     intro: 'كيميا استوديو ذكاء اصطناعي في القاهرة. الصفحة دي بتشرح ببساطة إيه اللي بيحصل للمعلومات اللي بتشاركها معانا من خلال الموقع.',
     sections: [
       ['بنجمع إيه', [
-        '<b>اللي بتكتبه في فورم التواصل:</b> اسمك، اسم البيزنس، رقم الواتساب، الإيميل (اختياري)، الخدمات اللي اخترتها، ورسالتك.',
+        '<b>اللي بتكتبه في فورم التواصل:</b> اسمك، اسم البيزنس، رقم الموبايل، الإيميل (اختياري)، الخدمات اللي اخترتها، ورسالتك.',
         '<b>بيتضاف تلقائياً لما تبعت الفورم:</b> الصفحة واللغة اللي استخدمتها، وقت الإرسال، الوقت اللي خدته في ملء الفورم، وعنوان الـ IP بتاعك. بنستخدمهم بس عشان نوقف السبام والطلبات المزيفة.',
         '<b>لما تزور الموقع:</b> الاستضافة بتاعتنا (GitHub Pages) بتحتفظ بسجلات تقنية عادية (زي عناوين الـ IP) عشان تشغّل وتحمي خدمتها.',
         '<b>إحصائيات الزيارات:</b> بنستخدم Cloudflare Web Analytics عشان نعرف عدد الزيارات، الصفحات اللي بتتقري، وسرعة تحميلها. مش بيستخدم كوكيز، ومش بيعمل ملف عنك، ومش بيتابعك على مواقع تانية.',
