@@ -1,8 +1,8 @@
 // Markup shared by the build (pre-rendering both language pages) and the browser.
 import { T, SERVICES } from './i18n.js';
 
-// Public address of the site. Change this one line when the custom domain is connected.
-export const SITE = 'https://youssef05mahgoub-oss.github.io/kemia-website/';
+// Public address of the site (custom domain since 5 Dec 2026).
+export const SITE = 'https://kemialabs.com/';
 
 export const esc = (s) => String(s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

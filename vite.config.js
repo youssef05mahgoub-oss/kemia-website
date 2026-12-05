@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { T } from './i18n.js';
 import { esc, servicesHTML, chipsHTML, headHTML, robotsTxt, sitemapXml } from './render.js';
 import { privacyHTML } from './privacy.js';
+import { notFoundHTML } from './notfound.js';
 
 // Fills every [data-i18n] element, the service tiles and the <head> for one language,
 // so search engines (and visitors without JavaScript) get the full text of each page.
@@ -40,6 +41,7 @@ function kemiaPages() {
         ['plex-arabic-400.woff2', 'node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2'],
         ['plex-arabic-600.woff2', 'node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2'],
       ]) this.emitFile({ type: 'asset', fileName: `fonts/${name}`, source: readFileSync(src) });
+      this.emitFile({ type: 'asset', fileName: '404.html', source: notFoundHTML() });
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robotsTxt() });
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemapXml(new Date().toISOString().slice(0, 10)) });
       for (const f of ['apple-touch-icon.png', 'kemia-logo.svg', 'kemia-mark.svg', 'favicon.svg']) {
