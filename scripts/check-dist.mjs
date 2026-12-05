@@ -22,6 +22,7 @@ for (const [file, { lang, dir }] of Object.entries(pages)) {
   need(html.includes('kemialabs@gmail.com'), `${file}: KEMIA email fallback missing`);
   need(html.includes('cloudflareinsights.com/beacon.min.js'), `${file}: analytics snippet missing`);
   need(!/noindex/i.test(html), `${file}: page is set to noindex`);
+  need(html.includes('href="https://kemialabs.com/'), `${file}: canonical is not on kemialabs.com`);
 }
 
 for (const file of ['dist/privacy/index.html', 'dist/ar/privacy/index.html']) {
@@ -33,6 +34,9 @@ for (const file of ['dist/privacy/index.html', 'dist/ar/privacy/index.html']) {
 const js = existsSync('dist/assets') ? readdirSync('dist/assets').filter((f) => f.endsWith('.js')).map((f) => readFileSync(`dist/assets/${f}`, 'utf8')).join('\n') : '';
 need(js.includes('/webhook/kemia-website-lead'), 'form webhook address missing from the bundle');
 need(js.includes('fillMs'), 'form spam timer missing from the bundle');
+
+const notFound = read('dist/404.html');
+need(notFound.includes('href="/"') && notFound.includes('href="/ar/"') && /noindex/.test(notFound), '404 page missing links home or noindex');
 
 const sitemap = read('dist/sitemap.xml');
 need((sitemap.match(/<loc>/g) || []).length >= 4, 'sitemap should list home, /ar/ and both privacy pages');
