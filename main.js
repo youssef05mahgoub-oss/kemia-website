@@ -139,7 +139,9 @@ function updateScene() {
 function setScene() { updateScene(); }
 
 // The live 3D needs WebGL 2 on a real graphics chip. Everything else gets the pre-rendered loop.
-function canRunLive() {
+let liveAble = null;
+const canRunLive = () => (liveAble ??= testLive());
+function testLive() {
   try {
     if (sessionStorage.getItem('kemia3d') === 'loop') return false; // already proven too slow this visit
   } catch { /* storage blocked: just measure again */ }
@@ -192,18 +194,22 @@ function useLoop(why) {
   lite.play();
 }
 
+// Fetched once, while the page is still opening.
+let sceneFile = null;
+const sceneCode = () => (sceneFile ??= import('./scene.js'));
+
 async function initScene() {
   const pinned = params.has('force3d') ? Math.min(3, +params.get('force3d') || 0) : null;
   if (params.has('loop')) return useLoop('asked for');
   if (pinned == null && !canRunLive()) return useLoop('no suitable graphics chip');
   let next = null;
   try {
-    const { createScene } = await import('./scene.js');
+    const { createScene } = await sceneCode();
     const canvas = $('#gl');
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (live) useLoop('graphics chip reset'); }, { once: true });
     const tooSlow = (why) => { try { sessionStorage.setItem('kemia3d', 'loop'); } catch { /* fine */ } useLoop(why); };
     next = createScene(canvas, { reduced, mobile: isMobile(), debug: params.has('debug3d'), pinned, onTooSlow: () => tooSlow('became too slow') });
-    next.intro = 1; // the still picture has already made the entrance
+    next.intro = 1; // no entrance: it simply appears, complete
     scene = { ...lite, setState(s) { lite.setState(s); next.setState(s); } };
     updateScene(); next.snap();
     if (!(await next.warmUp())) { next.dispose(); return tooSlow('too slow'); }
@@ -230,7 +236,7 @@ if (params.has('stats')) {
     n++; worst = Math.max(worst, t - prev); prev = t;
     if (t - from > 1000) {
       const i = live && live.info;
-      box.textContent = `${i ? `Live 3D, level ${4 - i.tier} of 4${i.fpsCap ? `, capped at ${i.fpsCap}` : ''}` : liveTried ? `Loop (${liveTried})` : 'Still picture, preparing'}\n${Math.round((n * 1000) / (t - from))} fps, slowest frame ${Math.round(worst)} ms${i ? `\ntest: ${i.history.map(([a, c]) => `L${4 - a} ${c}ms`).join('  ')}` : ''}\n${window.innerWidth}x${window.innerHeight} @${window.devicePixelRatio}`;
+      box.textContent = `${i ? `Live 3D, level ${4 - i.tier} of 4${i.fpsCap ? `, capped at ${i.fpsCap}` : ''}` : liveTried ? `Loop (${liveTried})` : 'Preparing'}\n${Math.round((n * 1000) / (t - from))} fps, slowest frame ${Math.round(worst)} ms${i ? `\ntest: ${i.history.map(([a, c]) => `L${4 - a} ${c}ms`).join('  ')}` : ''}\n${window.innerWidth}x${window.innerHeight} @${window.devicePixelRatio}`;
       n = 0; worst = 0; from = t;
     }
     requestAnimationFrame(beat);
@@ -586,6 +592,7 @@ async function boot() {
 
   setupScroll();
   setScene('hero');
+  if (!params.has('loop') && canRunLive()) sceneCode().catch(() => {});
 
   const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
   tl.to('.loader', { clipPath: 'inset(0 0 100% 0)', duration: reduced ? 0.2 : 0.8, ease: 'expo.inOut' }, 0)
@@ -593,10 +600,10 @@ async function boot() {
     .from('.wordmark span', { yPercent: 110, duration: 1.3, stagger: 0.05 }, 0.3)
     .from('.hero__title .line > *', { yPercent: 110, duration: 1.2, stagger: 0.08 }, 0.4)
     .from('.kicker, .hero__sub, .hero__ctas, .hero__stat > *, .hero__meta, .nav > *', { y: 24, opacity: 0, duration: 1, stagger: 0.04 }, 0.55);
-  // The live 3D is built after the entrance has finished, behind the still picture, so neither
-  // the headline nor the object ever stutters while it gets ready.
+  // The live 3D is built once the headline is in place, so the text never stutters, and it
+  // appears as soon as it is ready.
   const later = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 1200 }) : (fn) => setTimeout(fn, 60);
-  tl.add(() => later(initScene));
+  tl.add(() => later(initScene), 1.35);
   // Very slow connection: the page already opened by itself, so don't play the entrance over it.
   if (performance.now() > 6000) tl.progress(1);
 }

@@ -97,8 +97,7 @@ main { position: relative; overflow-x: clip; }
 #gl { transition: opacity .6s linear; }
 #gl:not(.is-live) { opacity: 0 !important; }
 
-/* Still picture / pre-rendered loop of the 3D object. The numbers below place it for the first
-   screen even before (or without) JavaScript; lite.js then moves it along with the page. */
+/* Pre-rendered loop of the 3D object for devices that can't run the live 3D; moved by lite.js. */
 #lite {
   position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100lvh;
   z-index: 1; pointer-events: none; overflow: hidden; contain: strict;
@@ -110,22 +109,13 @@ main { position: relative; overflow-x: clip; }
   #lite { --move: translate3d(2.5vw, 25vh, 0) scale(.9); }
   [dir='rtl'] #lite { --move: translate3d(-2.5vw, 25vh, 0) scale(.9); }
 }
-#lite.is-off { opacity: 0 !important; visibility: hidden; transition: opacity .6s linear .15s, visibility 0s .8s; }
 .lite__in {
   position: absolute; left: 50%; top: 50%; width: var(--side); height: var(--side);
   margin: calc(var(--side) / -2) 0 0 calc(var(--side) / -2); transform: var(--move); will-change: transform;
 }
-.lite__in :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .5s linear; }
+.lite__in :is(img, video, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .5s linear; }
 .lite__loop { opacity: 0; }
 #lite.is-looping .lite__loop { opacity: 1; }
-#lite.is-looping .lite__still { opacity: 0; transition-delay: .25s; }
-/* Grows in with the page. Pure CSS, so it stays smooth while the 3D gets ready. */
-@media (prefers-reduced-motion: no-preference) {
-  body.is-loading .lite__still { animation: liteInLate 1.5s var(--ease-out) 6.2s both; } /* only if the script never arrives */
-  body:not(.is-loading) .lite__still { animation: liteIn 1.5s var(--ease-out) both; }
-}
-@keyframes liteIn { from { transform: scale(0) rotate(-14deg); } to { transform: none; } }
-@keyframes liteInLate { from { transform: scale(0) rotate(-14deg); } to { transform: none; } }
 @media (max-width: 900px) {
   body:not([data-scene='hero']):not([data-scene='services']):not([data-scene='footer']):not([data-scene='manifesto']) :is(#gl, #lite) { opacity: .85; }
 }

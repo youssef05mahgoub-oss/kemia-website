@@ -11,7 +11,7 @@
 // Motion: critically damped springs (weight, no wobble), slow inertial spin.
 //
 // Every device: the scene has four quality tiers (see TIERS). It always starts light, times
-// itself out of sight behind the still picture (warmUp), climbs as far as the device can hold
+// itself out of sight before it is shown (warmUp), climbs as far as the device can hold
 // with room to spare, and keeps watching afterwards. If even the lightest tier is too slow,
 // main.js shows the pre-rendered loop of the same object instead (see lite.js).
 import * as THREE from 'three';
@@ -182,7 +182,7 @@ function spikeGeometry(length, baseRadius, segments) {
 }
 
 export function createScene(canvas, { reduced = false, mobile = false, debug = false, pinned = null, onTooSlow = () => {}, loop: looped = false } = {}) {
-  const BAKE = __BAKE__; // true only while rendering the still pictures and the loop (scripts/bake.mjs)
+  const BAKE = __BAKE__; // true only while rendering the loop (scripts/bake.mjs)
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: BAKE });
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.NeutralToneMapping; // keeps brand colours true, product-shot contrast
@@ -884,7 +884,7 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
 
   const api = {
     warmUp,
-    // Starts moving from the exact pose of the still picture.
+    // Starts moving.
     start() { if (started) return; started = true; clock.getDelta(); requestAnimationFrame(loop); },
     dispose() { dead = true; document.removeEventListener('visibilitychange', onVisibility); renderer.dispose(); renderer.forceContextLoss(); },
     get info() { return { tier, fpsCap, dpr: renderer.getPixelRatio(), history }; },
