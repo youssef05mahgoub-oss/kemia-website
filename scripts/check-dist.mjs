@@ -41,6 +41,10 @@ for (const f of ['poster-phone', 'poster-desktop', 'loop']) need(assets.some((x)
 const notFound = read('dist/404.html');
 need(notFound.includes('href="/"') && notFound.includes('href="/ar/"') && /noindex/.test(notFound), '404 page missing links home or noindex');
 
+const headers = read('dist/_headers');
+for (const h of ['Content-Security-Policy', 'Strict-Transport-Security', 'X-Frame-Options', 'nosniff']) need(headers.includes(h), `security header missing: ${h}`);
+need(existsSync('dist/og.jpg'), 'share image og.jpg missing');
+
 const sitemap = read('dist/sitemap.xml');
 need((sitemap.match(/<loc>/g) || []).length >= 4, 'sitemap should list home, /ar/ and both privacy pages');
 need(read('dist/robots.txt').includes('Sitemap:'), 'robots.txt has no sitemap line');
