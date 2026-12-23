@@ -1,107 +1,172 @@
 // Privacy policy pages (/privacy/ and /ar/privacy/), written as static HTML at build time.
-// Plain-language summary of what the site actually collects. Have a lawyer review before paid campaigns.
+// Have a lawyer review it before paid campaigns.
 import { SITE, esc } from './render.js';
 
 export const CONTACT_EMAIL = 'kemialabs@gmail.com';
-export const PRIVACY_UPDATED = { en: '3 December 2026', ar: '3 ديسمبر 2026' };
+export const PRIVACY_UPDATED = { en: '24 December 2026', ar: '24 ديسمبر 2026' };
 const ANALYTICS = `<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d50c24f6f175443caeb5ca2f830fb976"}'></script>`;
 
+// Providers are described by role, never by name (the owner's choice). Keep every statement true to
+// what the site really does: if a new kind of provider or a new use is added, add it here.
+const mail = `<a href="mailto:${CONTACT_EMAIL}" dir="ltr">${CONTACT_EMAIL}</a>`;
+
+// Each section is [heading, [blocks]]; a block is a paragraph, or an array for a bulleted list.
 const P = {
   en: {
-    title: 'Privacy policy — KEMIA',
-    desc: 'What KEMIA collects through its website and contact form, why, who processes it, how long we keep it and how to ask us to delete it.',
+    title: 'Privacy Policy — KEMIA',
+    desc: 'How KEMIA collects, uses, stores and protects personal data submitted through this website, and the rights available to you.',
     back: '← Back to the site',
-    h1: 'Privacy policy',
+    h1: 'Privacy Policy',
     updated: `Last updated: ${PRIVACY_UPDATED.en}`,
-    intro: 'KEMIA is an AI studio in Cairo, Egypt. This page explains, in plain words, what happens to the information you share with us through this website.',
+    intro: 'KEMIA (“KEMIA”, “we”, “us”) is an artificial intelligence and marketing studio based in Cairo, Egypt. This policy explains how we collect, use, store and protect personal data obtained through this website, and the rights available to you.',
     sections: [
-      ['What we collect', [
-        '<b>What you type into the contact form:</b> your name, business name, phone number, email (optional), the services you pick and your message.',
-        '<b>Added automatically when you send the form:</b> the page and language you used, the time you sent it, how long the form took to fill in, and your IP address. We use these only to stop spam and fake submissions.',
-        '<b>When you visit:</b> our host, Cloudflare, processes standard technical data (such as IP addresses) to deliver and protect the site.',
-        '<b>Visit statistics:</b> we use Cloudflare Web Analytics to count visits, see which pages are read and how fast they load. It sets no cookies, does not build a profile of you and does not follow you to other sites.',
-        'The site sets no cookies and has no advertising trackers.',
+      ['Information we collect', [
+        'We collect only the information we need to respond to you and to operate this website securely.',
+        [
+          '<b>Information you provide.</b> When you submit the contact form: your name, business name, telephone number, email address (optional), the services you are interested in and the content of your message.',
+          '<b>Information collected with your submission.</b> The page and language used, the date and time, the time taken to complete the form, and your IP address. This is used to handle your enquiry, detect spam and prevent abuse.',
+          '<b>Technical information.</b> Standard data, such as your IP address and browser type, processed when a page is delivered to your device.',
+          '<b>Usage statistics.</b> Aggregated figures on visits, pages viewed, referring sites, countries and loading speed. These are not used to identify you or to follow you across other websites.',
+        ],
       ]],
-      ['Why we use it', [
-        'To reply to your request and book your free consultation, on WhatsApp, by email or by phone.',
-        'To keep the contact form safe from spam and abuse.',
-        'We never sell your details, never use them to build advertising audiences, and never add you to a mailing list without asking first.',
+      ['Cookies and similar technologies', [
+        'This website does not set cookies and does not contain advertising trackers. It may keep a single technical setting in your browser to display the page correctly on your device; this setting contains no personal data and is erased when you close the tab.',
       ]],
-      ['Who handles it for us', [
-        '<b>Our automation server</b> (n8n, hosted by Contabo) receives the form.',
-        '<b>Google</b> stores your request in a Google Sheet only our team can open, and sends us an email notification through Gmail.',
-        '<b>Cloudflare</b> hosts this website.',
-        '<b>Cloudflare</b> counts visits anonymously (Web Analytics).',
-        '<b>WhatsApp (Meta)</b>, when we message you there.',
-        'These companies may store data outside Egypt, under their own security and privacy terms.',
+      ['How we use your information', [
+        'We process personal data for the following purposes:',
+        [
+          'to respond to your enquiry and arrange a consultation, by telephone, messaging application or email;',
+          'to prepare proposals and provide the services you request;',
+          'to protect the website and the contact form from spam, fraud and misuse;',
+          'to understand how the website performs and to improve it.',
+        ],
+        'We do not sell personal data, use it to build advertising audiences, or add you to a mailing list without your prior agreement.',
       ]],
-      ['How long we keep it', [
-        'The spam check keeps only a scrambled code made from your IP address, and clears it after about an hour, when the next message arrives. Technical logs on our server, which can include the IP address, are removed automatically after a few weeks.',
-        'Your request is kept for up to 24 months after our last contact, so we can follow up. If you become a client, we keep what the work requires.',
+      ['Legal basis', [
+        'We process the information you submit on the basis of your consent and in order to take the steps you have requested. We process technical and security data on the basis of our legitimate interest in operating a safe and reliable website. You may withdraw your consent at any time; this does not affect processing that has already taken place.',
+      ]],
+      ['Sharing and service providers', [
+        'Access to your information is restricted to the KEMIA team. We also rely on carefully selected third-party providers that process data on our behalf, in the following categories:',
+        [
+          'website hosting, content delivery and security;',
+          'server infrastructure and form processing;',
+          'data storage, email and business communication;',
+          'website statistics.',
+        ],
+        'We may also disclose information where required by law or by a competent authority.',
+      ]],
+      ['International transfers', [
+        'Some of our providers operate outside Egypt, so your information may be stored or processed in other countries, under the security and data protection terms that apply to those providers.',
+      ]],
+      ['Data retention', [
+        [
+          '<b>Enquiries</b> are kept for up to 24 months after our last contact with you. If you become a client, we keep the records needed to deliver the services and meet our legal obligations.',
+          '<b>Spam-prevention records</b> contain your telephone number and a coded value derived from your IP address, and are normally cleared after about one hour.',
+          '<b>Technical server records</b>, which may include IP addresses, are deleted automatically, normally within a few weeks.',
+        ],
       ]],
       ['Your rights', [
-        `You can ask us to show, correct or delete your details, or stop contacting you, at any time. Email <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> and we will reply within 7 days.`,
-        'Egypt\'s Personal Data Protection Law (No. 151 of 2020) gives you these rights. If you write to us from the EU or UK, you also have the rights given by the GDPR.',
+        'Under Egypt’s Personal Data Protection Law (No. 151 of 2020), you may ask us to:',
+        [
+          'confirm whether we hold your personal data and give you access to it;',
+          'correct or update inaccurate information;',
+          'delete your information or restrict how it is used;',
+          'stop contacting you, or act on the withdrawal of your consent.',
+        ],
+        'If you are in the European Union or the United Kingdom, you also have the rights provided by the applicable General Data Protection Regulation, including the right to complain to your local supervisory authority.',
+        `To exercise any of these rights, write to ${mail}. We respond within 7 days and may ask you to confirm your identity first.`,
       ]],
       ['Security', [
-        'Every connection to this site and our form is encrypted (HTTPS). Access to your details is limited to the KEMIA team.',
+        'Information sent through this website is encrypted in transit, and access to it is limited to authorised members of our team. No method of transmission or storage is completely secure, but we take reasonable measures to protect your data against loss, misuse and unauthorised access.',
       ]],
       ['Children', [
-        'This website is meant for business owners and is not aimed at anyone under 18.',
+        'This website is intended for businesses and is not directed at persons under the age of 18. We do not knowingly collect their personal data.',
       ]],
-      ['Changes', [
-        'If we change how we use your details, we will update this page and the date at the top.',
+      ['Changes to this policy', [
+        'We may update this policy from time to time. The current version is always published on this page, with the date of the latest revision shown above.',
+      ]],
+      ['Contact', [
+        `Questions or requests about this policy or your personal data can be sent to ${mail}.`,
       ]],
     ],
-    contact: `Questions? <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`,
   },
   ar: {
     title: 'سياسة الخصوصية — كيميا',
-    desc: 'إيه البيانات اللي كيميا بتجمعها من الموقع وفورم التواصل، ليه، مين بيتعامل معاها، بنحتفظ بيها قد إيه، وإزاي تطلب مسحها.',
-    back: '→ ارجع للموقع',
+    desc: 'كيف تجمع كيميا البيانات الشخصية المقدَّمة عبر هذا الموقع وتستخدمها وتحفظها وتحميها، والحقوق المتاحة لك.',
+    back: '→ العودة إلى الموقع',
     h1: 'سياسة الخصوصية',
     updated: `آخر تحديث: ${PRIVACY_UPDATED.ar}`,
-    intro: 'كيميا استوديو ذكاء اصطناعي في القاهرة. الصفحة دي بتشرح ببساطة إيه اللي بيحصل للمعلومات اللي بتشاركها معانا من خلال الموقع.',
+    intro: 'كيميا («كيميا» أو «نحن») استوديو للذكاء الاصطناعي والتسويق مقره القاهرة، مصر. توضح هذه السياسة كيفية جمع البيانات الشخصية التي نحصل عليها من خلال هذا الموقع واستخدامها وحفظها وحمايتها، والحقوق المتاحة لك.',
     sections: [
-      ['بنجمع إيه', [
-        '<b>اللي بتكتبه في فورم التواصل:</b> اسمك، اسم البيزنس، رقم الموبايل، الإيميل (اختياري)، الخدمات اللي اخترتها، ورسالتك.',
-        '<b>بيتضاف تلقائياً لما تبعت الفورم:</b> الصفحة واللغة اللي استخدمتها، وقت الإرسال، الوقت اللي خدته في ملء الفورم، وعنوان الـ IP بتاعك. بنستخدمهم بس عشان نوقف السبام والطلبات المزيفة.',
-        '<b>لما تزور الموقع:</b> الاستضافة بتاعتنا (Cloudflare) بتستخدم بيانات تقنية عادية (زي عناوين الـ IP) عشان توصّلك الموقع وتحميه.',
-        '<b>إحصائيات الزيارات:</b> بنستخدم Cloudflare Web Analytics عشان نعرف عدد الزيارات، الصفحات اللي بتتقري، وسرعة تحميلها. مش بيستخدم كوكيز، ومش بيعمل ملف عنك، ومش بيتابعك على مواقع تانية.',
-        'الموقع مش بيستخدم كوكيز ومفيهوش أي أدوات تتبع إعلانية.',
+      ['البيانات التي نجمعها', [
+        'لا نجمع إلا البيانات اللازمة للرد عليك ولتشغيل الموقع بصورة آمنة.',
+        [
+          '<b>البيانات التي تقدمها.</b> عند إرسال نموذج التواصل: الاسم، واسم النشاط التجاري، ورقم الهاتف، والبريد الإلكتروني (اختياري)، والخدمات التي تهمك، ومحتوى رسالتك.',
+          '<b>البيانات المصاحبة للإرسال.</b> الصفحة واللغة المستخدمتان، والتاريخ والوقت، والمدة المستغرقة في ملء النموذج، وعنوان بروتوكول الإنترنت (IP). وتُستخدم للتعامل مع استفسارك وكشف الرسائل المزعجة ومنع إساءة الاستخدام.',
+          '<b>البيانات التقنية.</b> بيانات معتادة، مثل عنوان بروتوكول الإنترنت ونوع المتصفح، تُعالَج عند عرض الصفحة على جهازك.',
+          '<b>إحصاءات الاستخدام.</b> أرقام مجمّعة عن الزيارات والصفحات المعروضة والمواقع المُحيلة والدول وسرعة التحميل. ولا تُستخدم لتحديد هويتك أو لتتبعك عبر مواقع أخرى.',
+        ],
       ]],
-      ['بنستخدمها ليه', [
-        'عشان نرد على طلبك ونحدد ميعاد الاستشارة المجانية، على الواتساب أو الإيميل أو التليفون.',
-        'عشان نحمي فورم التواصل من السبام وإساءة الاستخدام.',
-        'عمرنا ما هنبيع بياناتك، ولا هنستخدمها في جماهير إعلانية، ولا هنضيفك لأي قائمة بريدية من غير ما نسألك الأول.',
+      ['ملفات تعريف الارتباط والتقنيات المشابهة', [
+        'لا يضع هذا الموقع ملفات تعريف ارتباط (كوكيز) ولا يحتوي على أدوات تتبع إعلانية. وقد يحفظ إعدادًا تقنيًا واحدًا في متصفحك لعرض الصفحة على جهازك بصورة سليمة، ولا يتضمن هذا الإعداد أي بيانات شخصية ويُحذف عند إغلاق الصفحة.',
       ]],
-      ['مين بيتعامل معاها بالنيابة عننا', [
-        '<b>سيرفر الأوتوميشن بتاعنا</b> (n8n، مستضاف عند Contabo) هو اللي بيستقبل الفورم.',
-        '<b>جوجل</b> بتحفظ طلبك في Google Sheet محدش يقدر يفتحه غير فريقنا، وبتبعتلنا إشعار بالإيميل عن طريق Gmail.',
-        '<b>Cloudflare</b> بيستضيف الموقع.',
-        '<b>Cloudflare</b> بيعد الزيارات من غير ما يعرف أنت مين (Web Analytics).',
-        '<b>واتساب (Meta)</b> لما نكلمك هناك.',
-        'الشركات دي ممكن تحفظ البيانات خارج مصر، حسب شروط الأمان والخصوصية الخاصة بيها.',
+      ['كيف نستخدم بياناتك', [
+        'نعالج البيانات الشخصية للأغراض الآتية:',
+        [
+          'الرد على استفسارك وترتيب موعد الاستشارة، عبر الهاتف أو تطبيقات المراسلة أو البريد الإلكتروني؛',
+          'إعداد العروض وتقديم الخدمات التي تطلبها؛',
+          'حماية الموقع ونموذج التواصل من الرسائل المزعجة والاحتيال وإساءة الاستخدام؛',
+          'فهم أداء الموقع والعمل على تحسينه.',
+        ],
+        'لا نبيع البيانات الشخصية، ولا نستخدمها في تكوين جماهير إعلانية، ولا نضيفك إلى أي قائمة بريدية دون موافقتك المسبقة.',
       ]],
-      ['بنحتفظ بيها قد إيه', [
-        'فحص السبام بيحتفظ بكود مشفّر بس معمول من عنوان الـ IP بتاعك، وبيتمسح بعد حوالي ساعة لما توصل الرسالة اللي بعدها. والسجلات التقنية على السيرفر، واللي ممكن يكون فيها عنوان الـ IP، بتتمسح تلقائياً بعد كام أسبوع.',
-        'طلبك بيفضل محفوظ لحد 24 شهر من آخر تواصل بينا عشان نقدر نتابع معاك. ولو بقيت عميل، بنحتفظ باللي الشغل محتاجه.',
+      ['الأساس القانوني', [
+        'نعالج البيانات التي تقدمها بناءً على موافقتك ومن أجل اتخاذ الخطوات التي طلبتها، ونعالج البيانات التقنية والأمنية استنادًا إلى مصلحتنا المشروعة في تشغيل موقع آمن وموثوق. ويمكنك سحب موافقتك في أي وقت، دون أن يؤثر ذلك في المعالجة التي تمت قبل السحب.',
+      ]],
+      ['المشاركة ومقدمو الخدمات', [
+        'يقتصر الاطلاع على بياناتك على فريق كيميا. كما نستعين بمقدمي خدمات خارجيين مختارين بعناية يعالجون البيانات نيابةً عنا، ضمن الفئات الآتية:',
+        [
+          'استضافة الموقع وعرض محتواه وتأمينه؛',
+          'البنية التحتية للخوادم ومعالجة النماذج؛',
+          'حفظ البيانات والبريد الإلكتروني والتواصل المهني؛',
+          'إحصاءات الموقع.',
+        ],
+        'وقد نفصح عن البيانات أيضًا متى طلب القانون أو جهة مختصة ذلك.',
+      ]],
+      ['نقل البيانات خارج مصر', [
+        'يعمل بعض مقدمي الخدمات لدينا خارج مصر، ولذلك قد تُحفظ بياناتك أو تُعالَج في دول أخرى، وفقًا لشروط الأمان وحماية البيانات السارية لدى هؤلاء المقدمين.',
+      ]],
+      ['مدة الاحتفاظ بالبيانات', [
+        [
+          '<b>الاستفسارات</b> تُحفظ لمدة تصل إلى 24 شهرًا من آخر تواصل بيننا. وإذا أصبحت عميلًا، نحتفظ بالسجلات اللازمة لتقديم الخدمات والوفاء بالتزاماتنا القانونية.',
+          '<b>سجلات منع الرسائل المزعجة</b> تتضمن رقم هاتفك ورمزًا مشتقًا من عنوان بروتوكول الإنترنت، وتُحذف عادةً بعد نحو ساعة.',
+          '<b>السجلات التقنية للخوادم</b>، التي قد تتضمن عناوين بروتوكول الإنترنت، تُحذف تلقائيًا، وعادةً خلال أسابيع قليلة.',
+        ],
       ]],
       ['حقوقك', [
-        `من حقك في أي وقت تطلب تشوف بياناتك أو تصححها أو تمسحها، أو تطلب إننا نبطّل نتواصل معاك. ابعتلنا على <a href="mailto:${CONTACT_EMAIL}" dir="ltr">${CONTACT_EMAIL}</a> وهنرد عليك خلال 7 أيام.`,
-        'الحقوق دي بيديهالك قانون حماية البيانات الشخصية المصري (رقم 151 لسنة 2020). ولو بتكلمنا من الاتحاد الأوروبي أو بريطانيا، ليك كمان الحقوق اللي بيديهالك الـ GDPR.',
+        'بموجب قانون حماية البيانات الشخصية المصري (رقم 151 لسنة 2020)، يمكنك أن تطلب منا:',
+        [
+          'تأكيد ما إذا كنا نحتفظ ببياناتك الشخصية، وإتاحة الاطلاع عليها؛',
+          'تصحيح البيانات غير الدقيقة أو تحديثها؛',
+          'حذف بياناتك أو تقييد استخدامها؛',
+          'التوقف عن التواصل معك، أو تنفيذ سحب موافقتك.',
+        ],
+        'وإذا كنت في الاتحاد الأوروبي أو المملكة المتحدة، فلك أيضًا الحقوق التي تمنحها اللائحة العامة لحماية البيانات (GDPR) المطبَّقة، ومنها حق تقديم شكوى إلى الجهة الرقابية المحلية.',
+        `لممارسة أي من هذه الحقوق، راسلنا على ${mail}. نرد خلال 7 أيام، وقد نطلب منك تأكيد هويتك أولًا.`,
       ]],
-      ['الأمان', [
-        'كل اتصال بالموقع وبالفورم مشفّر (HTTPS)، والوصول لبياناتك مقصور على فريق كيميا.',
+      ['أمن البيانات', [
+        'تُشفَّر البيانات المرسلة عبر هذا الموقع أثناء نقلها، ويقتصر الوصول إليها على أعضاء فريقنا المصرح لهم. ولا توجد وسيلة نقل أو حفظ آمنة تمامًا، لكننا نتخذ تدابير معقولة لحماية بياناتك من الفقد وسوء الاستخدام والوصول غير المصرح به.',
       ]],
       ['الأطفال', [
-        'الموقع ده معمول لأصحاب البيزنس، ومش موجّه لأي حد أقل من 18 سنة.',
+        'هذا الموقع مخصص للأنشطة التجارية، وغير موجه إلى من هم دون سن 18 عامًا، ولا نجمع بياناتهم الشخصية عن علم.',
       ]],
-      ['التعديلات', [
-        'لو غيّرنا طريقة استخدامنا لبياناتك، هنحدّث الصفحة دي والتاريخ اللي فوق.',
+      ['التعديلات على هذه السياسة', [
+        'قد نحدّث هذه السياسة من وقت لآخر. وتُنشر النسخة السارية دائمًا على هذه الصفحة، مع بيان تاريخ آخر مراجعة أعلاه.',
+      ]],
+      ['التواصل معنا', [
+        `يمكن إرسال الأسئلة أو الطلبات المتعلقة بهذه السياسة أو ببياناتك الشخصية إلى ${mail}.`,
       ]],
     ],
-    contact: `عندك سؤال؟ <a href="mailto:${CONTACT_EMAIL}" dir="ltr">${CONTACT_EMAIL}</a>`,
   },
 };
 
@@ -113,10 +178,11 @@ export function privacyHTML(lang) {
   const up = ar ? '../../' : '../';
   const home = ar ? '../' : '../';
   const other = ar ? `${up}privacy/` : '../ar/privacy/';
-  const body = p.sections.map(([h, items]) => `
+  const block = (x) => (Array.isArray(x) ? `<ul>${x.map((i) => `<li>${i}</li>`).join('')}</ul>` : `<p>${x}</p>`);
+  const body = p.sections.map(([h, items], n) => `
       <section>
-        <h2>${esc(h)}</h2>
-        ${items.map((i) => `<p>${i}</p>`).join('\n        ')}
+        <h2><span>${n + 1}.</span> ${esc(h)}</h2>
+        ${items.map(block).join('\n        ')}
       </section>`).join('');
   return `<!doctype html>
 <html lang="${lang}" dir="${ar ? 'rtl' : 'ltr'}">
@@ -149,10 +215,13 @@ export function privacyHTML(lang) {
     h1 { font-size: clamp(36px, 7vw, 56px); line-height: 1.05; margin: 0 0 10px; letter-spacing: ${ar ? '0' : '-0.02em'}; }
     .updated { color: var(--muted); font-size: 14px; margin: 0 0 28px; }
     .intro { font-size: 19px; }
-    h2 { font-size: 22px; margin: 40px 0 8px; }
-    h2::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--molten); margin-inline-end: 10px; vertical-align: middle; }
-    section p { margin: 0 0 10px; }
-    .contact { margin-top: 48px; padding-top: 24px; border-top: 1px solid rgba(12,12,13,.12); }
+    .intro { padding-bottom: 32px; border-bottom: 1px solid rgba(12,12,13,.14); }
+    h2 { display: flex; gap: .45em; font-size: 21px; line-height: 1.35; margin: 40px 0 10px; }
+    h2 span { color: var(--molten-text); min-width: 1.5em; }
+    section p { margin: 0 0 12px; }
+    ul { margin: 0 0 14px; padding-inline-start: 22px; }
+    li { margin: 0 0 8px; padding-inline-start: 4px; }
+    li::marker { color: var(--molten-text); }
     footer { text-align: center; color: var(--muted); font-size: 13px; padding: 0 16px 40px; }
   </style>
 </head>
@@ -165,7 +234,6 @@ export function privacyHTML(lang) {
     <h1>${esc(p.h1)}</h1>
     <p class="updated">${esc(p.updated)}</p>
     <p class="intro">${esc(p.intro)}</p>${body}
-    <p class="contact">${p.contact}</p>
   </main>
   <footer>© ${new Date().getFullYear()} ${ar ? 'كيميا' : 'KEMIA'}</footer>
   ${ANALYTICS}
