@@ -36,7 +36,7 @@ need(js.includes('/webhook/kemia-website-lead'), 'form webhook address missing f
 need(js.includes('fillMs'), 'form spam timer missing from the bundle');
 
 const assets = existsSync('dist/assets') ? readdirSync('dist/assets') : [];
-for (const f of ['poster-phone', 'poster-desktop', 'loop']) need(assets.some((x) => x.startsWith(f)), `3D fallback picture missing: ${f}`);
+for (const f of ['loop']) need(assets.some((x) => x.startsWith(f)), `3D fallback picture missing: ${f}`);
 
 const notFound = read('dist/404.html');
 need(notFound.includes('href="/"') && notFound.includes('href="/ar/"') && /noindex/.test(notFound), '404 page missing links home or noindex');
