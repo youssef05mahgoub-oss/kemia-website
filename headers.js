@@ -1,4 +1,7 @@
 // Response headers for every page, written to dist/_headers (read by Cloudflare).
+// Caching: Cloudflare applies these rules to "not found" answers too, so a long cache on scripts
+// or styles could leave a visitor with a broken page if they arrive mid-update. Those keep the
+// default (always re-checked); only fonts and media, which have fallbacks, are kept for a week.
 // If the site ever loads something from a new address, add that address to the CSP below.
 const csp = [
   "default-src 'none'",
@@ -24,9 +27,17 @@ export const headersFile = () => `/*
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
 
-/assets/*
+/assets/*.woff2
   ! Cache-Control
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=604800
+
+/assets/*.webp
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
+/assets/*.webm
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
 
 /fonts/*
   ! Cache-Control
