@@ -55,7 +55,7 @@ html.lenis, html.lenis body { height: auto; }
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--paper);
   color: var(--fg);
   font-family: var(--f-body);
   font-size: 16px;
@@ -63,9 +63,17 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
-  transition: background-color .9s var(--ease), color .9s var(--ease);
+  /* Text switches in one step, halfway through the background fade. Fading the colour itself made
+     the browser restyle every element on the page 60 times a second, which stuttered on phones. */
+  transition: color 0s .18s;
 }
-body.is-loading { overflow: hidden; }
+/* The dark background is its own layer that only fades in and out: free for the graphics chip. */
+body::before {
+  content: ''; position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1;
+  background: var(--night); opacity: 0; transition: opacity .55s linear; will-change: opacity; pointer-events: none;
+}
+body[data-theme='dark']::before { opacity: 1; }
+body[data-theme='dark'] { background-color: var(--night); transition: color 0s .18s, background-color 0s .6s; }
 
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
@@ -86,9 +94,40 @@ h1, h2, h3, p { margin: 0; }
   z-index: 1; pointer-events: none;
 }
 main { position: relative; overflow-x: clip; }
-#gl { transition: opacity .8s var(--ease); }
+#gl { transition: opacity .6s linear; }
+#gl:not(.is-live) { opacity: 0 !important; }
+
+/* Still picture / pre-rendered loop of the 3D object. The numbers below place it for the first
+   screen even before (or without) JavaScript; lite.js then moves it along with the page. */
+#lite {
+  position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100lvh;
+  z-index: 1; pointer-events: none; overflow: hidden; contain: strict;
+  --side: calc(min(100vw, 100vh) / .86); --move: translate3d(11vw, 5vh, 0) scale(.8);
+  transition: opacity .6s linear;
+}
+[dir='rtl'] #lite { --move: translate3d(-11vw, 5vh, 0) scale(.8); }
+@media (max-width: 899px) {
+  #lite { --move: translate3d(2.5vw, 25vh, 0) scale(.9); }
+  [dir='rtl'] #lite { --move: translate3d(-2.5vw, 25vh, 0) scale(.9); }
+}
+#lite.is-off { opacity: 0 !important; visibility: hidden; transition: opacity .6s linear .15s, visibility 0s .8s; }
+.lite__in {
+  position: absolute; left: 50%; top: 50%; width: var(--side); height: var(--side);
+  margin: calc(var(--side) / -2) 0 0 calc(var(--side) / -2); transform: var(--move); will-change: transform;
+}
+.lite__in :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .5s linear; }
+.lite__loop { opacity: 0; }
+#lite.is-looping .lite__loop { opacity: 1; }
+#lite.is-looping .lite__still { opacity: 0; transition-delay: .25s; }
+/* Grows in with the page. Pure CSS, so it stays smooth while the 3D gets ready. */
+@media (prefers-reduced-motion: no-preference) {
+  body.is-loading .lite__still { animation: liteInLate 1.5s var(--ease-out) 6.2s both; } /* only if the script never arrives */
+  body:not(.is-loading) .lite__still { animation: liteIn 1.5s var(--ease-out) both; }
+}
+@keyframes liteIn { from { transform: scale(0) rotate(-14deg); } to { transform: none; } }
+@keyframes liteInLate { from { transform: scale(0) rotate(-14deg); } to { transform: none; } }
 @media (max-width: 900px) {
-  body:not([data-scene='hero']):not([data-scene='services']):not([data-scene='footer']):not([data-scene='manifesto']) #gl { opacity: .85; }
+  body:not([data-scene='hero']):not([data-scene='services']):not([data-scene='footer']):not([data-scene='manifesto']) :is(#gl, #lite) { opacity: .85; }
 }
 .footer { position: relative; z-index: 2; }
 
@@ -97,6 +136,10 @@ main { position: relative; overflow-x: clip; }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   animation: grain 1.2s steps(6) infinite;
 }
+/* The moving film grain redraws the whole screen non-stop: phones and slower devices keep it still. */
+@media (hover: none), (max-width: 899px) { .grain { inset: 0; animation: none; } }
+.is-lite .grain, .is-light .grain { inset: 0; animation: none; }
+
 @keyframes grain {
   0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); }
   60% { transform: translate(-2%, -1%); } 80% { transform: translate(3%, 3%); } 100% { transform: translate(0, 0); }
@@ -120,7 +163,10 @@ main { position: relative; overflow-x: clip; }
 .loader {
   position: fixed; inset: 0; z-index: 100; background: var(--ink); color: var(--paper);
   display: grid; place-content: center; justify-items: center; gap: 22px;
+  /* Safety net: if the script never arrives, the loader leaves by itself and the page is usable. */
+  animation: loaderBail .5s linear 6s forwards;
 }
+@keyframes loaderBail { to { opacity: 0; visibility: hidden; } }
 .loader__mark svg { width: 74px; height: 74px; fill: none; stroke: var(--paper); stroke-width: 6; stroke-linejoin: round; }
 .loader__mark svg path, .loader__mark svg circle:first-child { stroke-dasharray: 300; stroke-dashoffset: 300; animation: draw 1.4s var(--ease) forwards; }
 .loader__mark svg path { animation-delay: .25s; }
@@ -226,8 +272,10 @@ body.menu-open .nav__burger i { background: var(--ink); }
 .hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 40px; align-items: start; position: relative; z-index: 2; }
 .kicker { display: inline-flex; align-items: center; gap: 10px; font: 500 12px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 22px; }
 [dir='rtl'] .kicker { font-family: var(--f-body); letter-spacing: 0; font-size: 14px; }
-.kicker__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--molten); box-shadow: 0 0 0 0 rgba(255, 74, 28, .6); animation: ping 2s infinite; }
-@keyframes ping { 70% { box-shadow: 0 0 0 10px rgba(255, 74, 28, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 74, 28, 0); } }
+.kicker__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--molten); position: relative; }
+/* Pulsing ring: a copy of the dot that grows and fades, so nothing has to be repainted. */
+.kicker__dot::after, .offer__dot::after, .mcta .btn__dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--molten); opacity: .6; animation: ping 2s infinite; }
+@keyframes ping { 0% { transform: none; opacity: .6; } 70%, 100% { transform: scale(3.5); opacity: 0; } }
 
 .hero__title {
   font-family: var(--f-display); font-weight: 900; font-stretch: 112%;
@@ -261,7 +309,7 @@ body.menu-open .nav__burger i { background: var(--ink); }
 .wordmark {
   position: relative; z-index: 0; display: flex; justify-content: space-between;
   font-family: 'Archivo Variable', sans-serif; font-weight: 900; font-stretch: 125%;
-  font-size: 25.2vw; line-height: .74; letter-spacing: -.05em; margin: 4px calc(var(--pad) * -.35) 0;
+  font-size: 22vw; line-height: .74; letter-spacing: -.05em; margin: 4px calc(var(--pad) * -.35) 0;
   direction: ltr; user-select: none;
 }
 .wordmark span { display: inline-block; will-change: transform; }
@@ -355,7 +403,7 @@ section { position: relative; z-index: 2; }
 }
 .offer__copy { max-width: 640px; min-width: 0; }
 .offer__kicker { display: inline-flex; align-items: center; gap: 10px; color: var(--molten); }
-.offer__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--molten); animation: ping 2s infinite; }
+.offer__dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--molten); }
 .offer__title { margin-top: 10px; font: 800 clamp(24px, 2.6vw, 38px)/1.05 var(--f-display); font-stretch: 108%; letter-spacing: -.03em; }
 [dir='rtl'] .offer__title { letter-spacing: 0; line-height: 1.3; }
 .offer__text { margin-top: 10px; color: rgba(238, 236, 230, .78); }
@@ -505,6 +553,7 @@ body[data-theme='dark'] .demo__points i { color: var(--elixir); }
 .field input::placeholder { color: rgba(238,236,230,.28); }
 .field input:focus, .field textarea:focus { border-color: var(--molten); }
 .field.is-error input { border-color: #ff6b6b; }
+.field.is-error > span { color: #ff8a7a; }
 .chips { border: 0; padding: 0; margin: 0; }
 .chips legend { padding: 0; margin-bottom: 12px; }
 .chips__list { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -538,7 +587,7 @@ body[data-theme='dark'] .demo__points i { color: var(--elixir); }
 .footer__links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: var(--molten); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease-out); }
 .footer__links a:hover::after { transform: none; }
 .footer__word {
-  margin: 40px -.04em 0; font: 900 26vw/.76 'Archivo Variable', sans-serif; font-stretch: 125%; letter-spacing: -.055em; text-align: center; direction: ltr;
+  margin: 40px -.04em 0; font: 900 21.6vw/.76 'Archivo Variable', sans-serif; font-stretch: 125%; letter-spacing: -.055em; text-align: center; direction: ltr;
   background: linear-gradient(180deg, var(--paper) 0%, rgba(238,236,230,.45) 60%, rgba(238,236,230,0) 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
@@ -553,9 +602,13 @@ body[data-theme='dark'] .demo__points i { color: var(--elixir); }
   box-shadow: 0 14px 40px -10px rgba(255, 74, 28, .55), 0 0 0 1px rgba(255,255,255,.12) inset;
   transform: translate(-50%, 140%); transition: transform .5s var(--ease-out);
 }
-.mcta .btn__dot { background: #fff; animation: ping 2s infinite; }
+.mcta .btn__dot { background: #fff; position: relative; }
+.mcta .btn__dot::after { background: #fff; }
 .mcta.is-on { transform: translate(-50%, 0); }
 @media (max-width: 899px) { .mcta { display: flex; } }
+
+.is-away, .is-away *, .is-away *::after { animation-play-state: paused !important; }
+.mcta:not(.is-on) .btn__dot::after { animation: none; }
 
 /* Reveal helpers */
 .reveal { opacity: 0; transform: translateY(40px); }

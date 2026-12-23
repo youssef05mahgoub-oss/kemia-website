@@ -9,6 +9,11 @@
 // and chains apart while they move between the "wrapped" and "scattered" layouts.
 //
 // Motion: critically damped springs (weight, no wobble), slow inertial spin.
+//
+// Every device: the scene has four quality tiers (see TIERS). It always starts light, times
+// itself out of sight behind the still picture (warmUp), climbs as far as the device can hold
+// with room to spare, and keeps watching afterwards. If even the lightest tier is too slow,
+// main.js shows the pre-rendered loop of the same object instead (see lite.js).
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -35,6 +40,19 @@ const R = {
 };
 const LINK = { straight: 0.12, radius: 0.1, tube: 0.036, pitch: 0.3, bound: 0.26 };
 const CUBE = { size: 0.52, bound: 0.455 }; // bound = half-diagonal of a unit keycap
+
+// Quality tiers, best first. dpr = render resolution [phone, desktop]; shadow = redraw shadows
+// every N frames (0 = none); links = chain detail; parts = share of the particles;
+// iters = collision passes [keycaps, particles]; lite = simpler surface maths.
+const TIERS = [
+  { dpr: [2, 1.75], shadow: 1, links: 'hi', parts: 1, iters: [10, 3], lite: false },
+  { dpr: [1.6, 1.4], shadow: 2, links: 'hi', parts: 1, iters: [8, 2], lite: false },
+  { dpr: [1.3, 1.1], shadow: 0, links: 'lo', parts: 0.65, iters: [6, 2], lite: false },
+  { dpr: [1, 1], shadow: 0, links: 'lo', parts: 0.35, iters: [6, 1], lite: true },
+];
+const START_TIER = 2;
+// Milliseconds one frame may cost. 60 fps leaves 16.7 ms; we keep a margin for the page itself.
+const COST = { climb: 6.5, hold: 11.5, drop: 13, max: 17 };
 
 // Deterministic random so the composition is the same on every visit.
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
@@ -163,8 +181,9 @@ function spikeGeometry(length, baseRadius, segments) {
   return new THREE.LatheGeometry(pts, segments);
 }
 
-export function createScene(canvas, { reduced = false, mobile = false, debug = false } = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+export function createScene(canvas, { reduced = false, mobile = false, debug = false, pinned = null, onTooSlow = () => {}, loop: looped = false } = {}) {
+  const BAKE = __BAKE__; // true only while rendering the still pictures and the loop (scripts/bake.mjs)
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: BAKE });
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.NeutralToneMapping; // keeps brand colours true, product-shot contrast
   renderer.toneMappingExposure = 1.0;
@@ -172,11 +191,8 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-  // Resolution: phones get full retina sharpness; slow devices step down automatically.
-  const dprSteps = mobile ? [2, 1.6, 1.25, 1] : [1.75, 1.4, 1.1, 1];
-  let dprIndex = 0;
-  const applyDpr = () => renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprSteps[dprIndex]));
-  applyDpr();
+  renderer.shadowMap.autoUpdate = false; // redrawn on the tier's own schedule
+  let tier = pinned ?? START_TIER;
 
   const scene = new THREE.Scene();
   scene.environment = studioEnvironment(renderer);
@@ -278,7 +294,7 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
   const cubes = [];
   const ringTilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.42, 0, 0.3));
   for (let i = 0; i < CUBES; i++) {
-    const kind = kinds[i % kinds.length];
+    const kind = BAKE && looped ? ['ink', 'paper', 'molten', 'gold'][i % 4] : kinds[i % kinds.length];
     const m = new THREE.Mesh(capGeo, capMats[kind]);
     m.castShadow = m.receiveShadow = true;
     if (i % 2 === 0) {
@@ -301,12 +317,29 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
       q: new THREE.Quaternion().setFromEuler(new THREE.Euler(rand() * 6, rand() * 6, rand() * 6)),
       pos: new THREE.Vector3(), vel: new THREE.Vector3(), k: 20 + rand() * 10, ready: false,
     };
+    m.userData.q0 = m.userData.q.clone();
+    if (BAKE && looped) {
+      // The loop repeats every third of a turn, so the ring is made of three identical groups.
+      const first = cubes[i % 4]?.userData ?? m.userData;
+      const la = (i / CUBES) * Math.PI * 2;
+      Object.assign(m.userData, { s: first.s, spin: first.spin, q0: first.q0, phase: first.phase, lat: first.lat ?? lat });
+      m.userData.slot = new THREE.Vector3(Math.cos(la), m.userData.lat, Math.sin(la)).normalize().multiplyScalar(R.cubes);
+      m.clear();
+      if (i % 2 === 0) {
+        const legend = new THREE.Mesh(legendGeo, legendMat(['Ag', 'AI'][(i % 4) / 2], kind));
+        legend.position.z = CUBE.size / 2 + 0.0015;
+        m.add(legend);
+      }
+    }
     root.add(m);
     cubes.push(m);
   }
 
   /* ---------------- Chains ---------------- */
-  const linkGeo = new THREE.TubeGeometry(new StadiumCurve(), mobile ? 64 : 96, LINK.tube, mobile ? 10 : 14, true);
+  const linkGeos = {
+    hi: new THREE.TubeGeometry(new StadiumCurve(), mobile ? 64 : 96, LINK.tube, mobile ? 10 : 14, true),
+    lo: new THREE.TubeGeometry(new StadiumCurve(), 32, LINK.tube, 7, true),
+  };
   const chainMats = [
     new THREE.MeshPhysicalMaterial({ color: C.chrome, metalness: 1, roughness: 0.09, roughnessMap: micro, envMapIntensity: 1.2 }),
     new THREE.MeshPhysicalMaterial({ color: C.gunmetal, metalness: 1, roughness: 0.2, roughnessMap: micro, envMapIntensity: 1.1 }),
@@ -327,8 +360,8 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
   const makeChain = (i, radius, wave, waves, phase, tilt, sweep) => {
     const fn = shellPath(radius, wave, waves, phase);
     const table = closedArcTable(fn);
-    const N = Math.round(table.L / LINK.pitch);
-    const mesh = new THREE.InstancedMesh(linkGeo, chainMats[i], N);
+    const N = BAKE && looped ? Math.round(table.L / LINK.pitch / 2) * 2 : Math.round(table.L / LINK.pitch);
+    const mesh = new THREE.InstancedMesh(linkGeos.hi, chainMats[i], N);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     mesh.castShadow = mesh.receiveShadow = true;
     mesh.frustumCulled = false;
@@ -339,6 +372,7 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
       precAxis: new THREE.Vector3(i ? -0.4 : 0.3, 1, i ? 0.25 : -0.2).normalize(), prec: i ? -0.07 : 0.09,
       pts: Array.from({ length: N }, () => new THREE.Vector3()),
       nrm: Array.from({ length: N }, () => new THREE.Vector3()),
+      flat: new Float32Array(N * 3), box: new Float32Array(6),
     };
   };
   const chains = [
@@ -375,6 +409,8 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
   shardMesh.instanceColor.needsUpdate = true;
   sparkMesh.instanceColor.needsUpdate = true;
   let drift = 0; // vertical drift fed by scrolling
+  // Shards come first in the list, sparks after; each kind keeps only its first few on low tiers.
+  let active = particles;
 
   /* ---------------- State ---------------- */
   const target = { x: 0.1, y: -0.08, s: 0.82, explode: 0, chain: 0, dark: 0, sweepY: 0 };
@@ -390,8 +426,16 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
   let velocity = 0;
   let halfW = 1, halfH = 1, fit = 1;
 
-  const resize = () => {
-    const w = window.innerWidth; const h = window.innerHeight;
+  // Sized from the canvas itself: its height ignores the phone's sliding address bar, so
+  // scrolling never triggers an expensive resize.
+  let sizeKey = '';
+  const resize = (force) => {
+    const w = canvas.clientWidth || window.innerWidth; const h = canvas.clientHeight || window.innerHeight;
+    const dpr = BAKE ? 1 : Math.min(window.devicePixelRatio || 1, TIERS[tier].dpr[mobile ? 0 : 1]);
+    const key2 = `${w}x${h}@${dpr}`;
+    if (key2 === sizeKey && force !== true) return;
+    sizeKey = key2;
+    renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -402,8 +446,32 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
     sc.left = -halfW * 1.4; sc.right = halfW * 1.4; sc.top = halfH * 1.5; sc.bottom = -halfH * 1.5;
     sc.near = 1; sc.far = 40;
     sc.updateProjectionMatrix();
+    renderer.shadowMap.needsUpdate = true;
   };
-  resize();
+
+  /* ---------------- Quality tiers ---------------- */
+  const fullLook = new Map();
+  [chromeMat, blackChromeMat, ...Object.values(capMats), ...chainMats, shardMesh.material].forEach((m) => {
+    fullLook.set(m, { clearcoat: m.clearcoat, sheen: m.sheen, anisotropy: m.anisotropy, bumpMap: m.bumpMap });
+  });
+  const applyTier = (i) => {
+    tier = i;
+    const t = TIERS[i];
+    key.castShadow = t.shadow > 0;
+    chains.forEach((ch) => { ch.mesh.geometry = linkGeos[t.links]; });
+    shardMesh.count = Math.round(SHARDS * t.parts);
+    sparkMesh.count = Math.round(SPARKS * t.parts);
+    active = particles.filter((p) => p.idx < (p.spark ? sparkMesh.count : shardMesh.count));
+    fullLook.forEach((full, m) => {
+      const bump = t.lite ? null : full.bumpMap;
+      if (m.bumpMap !== bump) { m.bumpMap = bump; m.needsUpdate = true; }
+      m.clearcoat = t.lite ? 0 : full.clearcoat;
+      m.sheen = t.lite ? 0 : full.sheen;
+      m.anisotropy = t.lite ? 0 : full.anisotropy;
+    });
+    resize(true);
+  };
+  applyTier(tier);
 
   // Scratch objects (no allocations inside the frame loop)
   const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3();
@@ -421,6 +489,11 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
   const clock = new THREE.Clock();
 
   const ease = (t) => t * t * (3 - 2 * t);
+  // Is a ball of radius r around p anywhere near this chain at all?
+  const nearChain = (ch, p, r) => {
+    const b = ch.box;
+    return p.x > b[0] - r && p.x < b[3] + r && p.y > b[1] - r && p.y < b[4] + r && p.z > b[2] - r && p.z < b[5] + r;
+  };
   const introScale = () => { const t = Math.min(1, cur.intro); return 1 - Math.pow(1 - t, 3); };
 
   function stepState(dt) {
@@ -434,8 +507,12 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
     }
   }
 
-  function frame() {
-    const dt = Math.min(clock.getDelta(), 1 / 15);
+  let shadowTick = 0;
+  // still = true redraws the current moment without moving anything (used to time the device).
+  function frame(still = false) {
+    const began = debug ? performance.now() : 0;
+    const dt = still ? 0 : Math.min(clock.getDelta(), 1 / 15);
+    if (TIERS[tier].shadow && shadowTick++ % TIERS[tier].shadow === 0) renderer.shadowMap.needsUpdate = true;
     const motion = reduced ? 0.25 : 1;
     time += dt * motion;
     velocity *= Math.exp(-3 * dt);
@@ -460,7 +537,7 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
     ringAngle += dt * (0.12 + 0.25 * sp.spin.x) * motion;
     core.position.copy(coreC);
     core.scale.setScalar(cs);
-    core.rotation.set(0.28, coreAngle, 0.1);
+    core.rotation.set(0.28, coreAngle, BAKE && looped ? 0 : 0.1);
 
     // Lighting mood: dark sections get a cool rim and a warm low fill, studio dims a touch.
     scene.environmentIntensity = 1 - d * 0.35;
@@ -517,6 +594,18 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
       }
     });
     const A = chains[0], B = chains[1];
+    // Flat copy of every link centre plus one box around each chain: lets the collision passes
+    // below skip most of the work, which is what makes them cheap enough for slow phones.
+    chains.forEach((ch) => {
+      const f = ch.flat, b = ch.box;
+      b[0] = b[1] = b[2] = Infinity; b[3] = b[4] = b[5] = -Infinity;
+      for (let i = 0, j = 0; i < ch.N; i++, j += 3) {
+        const { x, y, z } = ch.pts[i];
+        f[j] = x; f[j + 1] = y; f[j + 2] = z;
+        if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (z < b[2]) b[2] = z;
+        if (x > b[3]) b[3] = x; if (y > b[4]) b[4] = y; if (z > b[5]) b[5] = z;
+      }
+    });
     // Orient every link along its chain, alternating 90° so neighbours interlock.
     chains.forEach((ch) => {
       for (let i = 0; i < ch.N; i++) {
@@ -562,6 +651,7 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
     });
     // Collision pass: caps vs core, chains and each other (positions + velocities).
     const coreR = (R.spikes + 0.14) * cs;
+    const [capIters, partIters] = TIERS[tier].iters;
     const pushOut = (u, from, minDist) => {
       v3.subVectors(u.pos, from);
       const L = v3.length();
@@ -572,7 +662,7 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
         if (vn < 0) u.vel.addScaledVector(v3, -vn);
       }
     };
-    for (let iter = 0; iter < 10; iter++) {
+    for (let iter = 0; iter < capIters; iter++) {
       for (let a = 0; a < cubes.length; a++) {
         const ua = cubes[a].userData;
         for (let b = a + 1; b < cubes.length; b++) {
@@ -587,7 +677,15 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
       }
       for (let a = 0; a < cubes.length; a++) {
         const ua = cubes[a].userData;
-        for (const ch of chains) { const lr = LINK.bound * ch.scale * iS + ua.radius + 0.035; for (let i = 0; i < ch.N; i++) pushOut(ua, ch.pts[i], lr); }
+        for (const ch of chains) {
+          const lr = LINK.bound * ch.scale * iS + ua.radius + 0.035;
+          if (!nearChain(ch, ua.pos, lr)) continue;
+          const f = ch.flat, l2 = lr * lr, up_ = ua.pos;
+          for (let i = 0, j = 0; i < ch.N; i++, j += 3) {
+            const dx = up_.x - f[j], dy = up_.y - f[j + 1], dz = up_.z - f[j + 2];
+            if (dx * dx + dy * dy + dz * dz < l2) pushOut(ua, ch.pts[i], lr);
+          }
+        }
         pushOut(ua, coreC, coreR + ua.radius);
       }
     }
@@ -603,7 +701,7 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
     pointerLinger = Math.max(0, pointerLinger - dt);
     const ps = Math.min(halfW, halfH) / 3;             // keep their on-screen size steady across screens
     const pNdc = v2.set(pointer.x, -pointer.y, 0);
-    for (const pt of particles) {
+    for (const pt of active) {
       // home position + slow drift (wraps vertically so they never pile up)
       const span = halfH * 2.6;
       let y = pt.home.y * halfH + Math.sin(time * pt.sp + pt.ph) * 0.35 + drift * (0.6 + 0.4 * pt.sp);
@@ -629,8 +727,16 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
         v3.subVectors(pt.pos, from); const L = v3.length();
         if (L < min) { v3.divideScalar(Math.max(L, 1e-5)).multiplyScalar(min - L); pt.pos.add(v3); pt.off.add(v3); }
       };
-      for (let it = 0; it < 3; it++) {
-        for (const ch of chains) { const lr = LINK.bound * ch.scale * iS + pt.r + 0.02; for (let i = 0; i < ch.N; i += 1) avoid(ch.pts[i], lr); }
+      for (let it = 0; it < partIters; it++) {
+        for (const ch of chains) {
+          const lr = LINK.bound * ch.scale * iS + pt.r + 0.02;
+          if (!nearChain(ch, pt.pos, lr)) continue;
+          const f = ch.flat, l2 = lr * lr, pp = pt.pos;
+          for (let i = 0, j = 0; i < ch.N; i++, j += 3) {
+            const ddx = pp.x - f[j], ddy = pp.y - f[j + 1], ddz = pp.z - f[j + 2];
+            if (ddx * ddx + ddy * ddy + ddz * ddz < l2) avoid(ch.pts[i], lr);
+          }
+        }
         for (const c of cubes) avoid(c.userData.pos, c.userData.radius + pt.r + 0.02);
         avoid(coreC, coreR + pt.r);
       }
@@ -639,7 +745,15 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
       const check = (from, min) => { if (pt.pos.distanceTo(from) < min - 0.002) stuck = true; };
       check(coreC, coreR + pt.r);
       for (const c of cubes) check(c.userData.pos, c.userData.radius + pt.r);
-      for (const ch of chains) { const lr = LINK.bound * ch.scale * iS + pt.r; for (let i = 0; i < ch.N; i++) check(ch.pts[i], lr); }
+      for (const ch of chains) {
+        const lr = LINK.bound * ch.scale * iS + pt.r;
+        if (stuck || !nearChain(ch, pt.pos, lr)) continue;
+        const f = ch.flat, l2 = Math.max(0, lr - 0.002) ** 2, pp = pt.pos;
+        for (let j = 0; j < f.length; j += 3) {
+          const ddx = pp.x - f[j], ddy = pp.y - f[j + 1], ddz = pp.z - f[j + 2];
+          if (ddx * ddx + ddy * ddy + ddz * ddz < l2) { stuck = true; break; }
+        }
+      }
       pt.vis += ((stuck ? 0 : 1) - pt.vis) * (stuck ? 1 : Math.min(1, dt * 6));
       qa.setFromAxisAngle(pt.axis, pt.spin * dt * motion);
       pt.q.premultiply(qa);
@@ -666,7 +780,7 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
       const st = (window.__kemia3d = window.__kemia3d || { cubeCube: Infinity, cubeLink: Infinity, cubeCore: Infinity, chainChain: Infinity, linkCore: Infinity, frames: 0 });
       if (cur.intro >= 1) {
         let pc = Infinity;
-      for (const pt of particles) {
+      for (const pt of active) {
         if (pt.vis < 0.02) continue;
         pc = Math.min(pc, pt.pos.distanceTo(coreC) - pt.r - (R.spikes) * cs);
         for (const c of cubes) pc = Math.min(pc, pt.pos.distanceTo(c.userData.pos) - pt.r - c.userData.radius);
@@ -678,40 +792,103 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
         st.chainChain = Math.min(st.chainChain, ab); st.linkCore = Math.min(st.linkCore, lk); st.frames++;
       }
     }
+    if (debug) { const st = window.__kemiaMs = window.__kemiaMs || []; st.push(performance.now() - began); }
     renderer.render(scene, camera);
+  }
+
+  /* ---------------- Timing the device ---------------- */
+  // Reading one pixel back makes the browser wait until the graphics chip has really finished,
+  // so this is the true cost of a frame, not just how often the screen refreshes.
+  const gl = renderer.getContext();
+  const px = new Uint8Array(4);
+  const cost = (n = 5) => {
+    const out = [];
+    for (let i = 0; i < n + 1; i++) {
+      const t0 = performance.now();
+      frame(true);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      if (i) out.push(performance.now() - t0); // the first one includes set-up work
+    }
+    clock.getDelta();
+    return out.sort((a, b) => a - b)[out.length >> 1];
+  };
+  const breathe = () => new Promise((r) => setTimeout(r, 30));
+  const prepare = async (i) => {
+    applyTier(i);
+    // Compiles in the background where the browser supports it, so the page never freezes.
+    try { await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 4000))]); } catch { /* compiled on first use instead */ }
+    frame(true);
+    await breathe();
+  };
+  const history = [];
+  // Finds the best tier this device can hold. Resolves false when even the lightest is too slow.
+  async function warmUp() {
+    if (pinned != null) { await prepare(pinned); return true; }
+    const time1 = async (i) => { await prepare(i); const c = cost(); history.push([i, +c.toFixed(1)]); return c; };
+    await prepare(START_TIER);
+    cost(4); // lets a sleepy graphics chip reach its normal speed before we judge it
+    let c = await time1(START_TIER);
+    if (c <= COST.climb) {
+      while (tier > 0 && c <= COST.climb) {
+        c = await time1(tier - 1);
+        if (c > COST.hold) { await prepare(tier + 1); break; }
+      }
+    } else if (c > COST.drop) {
+      c = await time1(TIERS.length - 1);
+      if (c > COST.max) return false;
+      if (c > COST.drop) fpsCap = 30; // an even 30 looks smoother than an uneven 40
+    }
+    return true;
   }
 
   /* ---------------- Render loop ---------------- */
   // Stops while the tab is hidden; with reduced motion it only renders while something
-  // changes; on slow devices it steps the resolution down instead of dropping frames.
+  // changes; if frames start running late it lightens the scene instead of stuttering.
   let running = !document.hidden;
+  let started = false, dead = false;
   let lastFrame = 0;
   let wake = 1;
   let samples = [];
   let fpsCap = 0;
+  let graceUntil = 0;
+  const watch = (now) => {
+    const gap = now - lastFrame;
+    if (gap > 250) { samples = []; return; } // came back from another tab
+    samples.push(gap);
+    if (samples.length < 40) return;
+    const mid = samples.sort((a, b) => a - b)[20];
+    samples = [];
+    if (mid < (fpsCap ? 42 : 21) || now < graceUntil) return;
+    // Late frames. Is it us, or is the phone limiting every page (battery saver)?
+    const c = cost(3);
+    graceUntil = now + 1500;
+    if (c < COST.hold) { graceUntil = now + 15000; return; }
+    if (tier < TIERS.length - 1) applyTier(tier + 1);
+    else if (!fpsCap && c <= COST.max) fpsCap = 30;
+    else if (c > COST.max) onTooSlow();
+  };
   const loop = (now) => {
+    if (dead) return;
     requestAnimationFrame(loop);
     if (!running) return;
-    if (fpsCap && now - lastFrame < 1000 / fpsCap - 2) return;
+    if (fpsCap && now - lastFrame < 1000 / fpsCap - 4) return;
     if (reduced && cur.intro >= 1 && wake <= 0) return;
-    if (lastFrame && cur.intro >= 1 && dprIndex < dprSteps.length - 1) {
-      samples.push(now - lastFrame);
-      if (samples.length >= 90) {
-        samples.sort((a, b) => a - b);
-        if (samples[45] > 21) { dprIndex++; applyDpr(); resize(); } // below ~48fps: lighten
-        samples = [];
-      }
-    }
+    if (pinned == null && !reduced && lastFrame && cur.intro >= 1) watch(now);
+    if (dead) return;
     lastFrame = now;
     wake -= 1 / 60;
     frame();
   };
-  requestAnimationFrame(loop);
-  document.addEventListener('visibilitychange', () => { running = !document.hidden; clock.getDelta(); });
+  const onVisibility = () => { running = !document.hidden; samples = []; clock.getDelta(); };
+  document.addEventListener('visibilitychange', onVisibility);
 
-  return {
+  const api = {
+    warmUp,
+    // Starts moving from the exact pose of the still picture.
+    start() { if (started) return; started = true; clock.getDelta(); requestAnimationFrame(loop); },
+    dispose() { dead = true; document.removeEventListener('visibilitychange', onVisibility); renderer.dispose(); renderer.forceContextLoss(); },
+    get info() { return { tier, fpsCap, dpr: renderer.getPixelRatio(), history }; },
     setState(s) { Object.assign(target, s); wake = 3; },
-    setFpsCap(fps) { fpsCap = fps; },
     setPointer(x, y) { pointer.x = x; pointer.y = y; pointerActive = true; if (reduced) wake = Math.max(wake, 1); },
     releasePointer() { pointerActive = false; pointerLinger = 0.6; },
     setVelocity(v) { velocity = Math.max(-80, Math.min(80, v)); },
@@ -721,6 +898,26 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
       for (const k of ['x', 'y', 's', 'explode', 'chain', 'dark', 'sweepY']) { sp[k].x = target[k]; sp[k].v = 0; }
     },
     resize,
-    renderer,
   };
+  if (BAKE) {
+    // Renders one exact moment: p runs 0 → 1 over the loop, and p = 1 looks identical to p = 0.
+    api.bake = (p) => {
+      shardMesh.visible = sparkMesh.visible = false;
+      cur.intro = 1;
+      const w = Math.PI * 2 * p;
+      if (looped) {
+        time = 0;
+        ringAngle = w / 3;
+        coreAngle = w / 2; // the core looks the same every half turn
+        chains.forEach((ch, i) => { ch.flow = ((i ? -4 : 4) * p) / ch.N; ch.angle = (i ? -0.22 : 0.26) * Math.sin(w); });
+        cubes.forEach((m) => {
+          const u = m.userData;
+          u.ready = false; u.vel.set(0, 0, 0);
+          u.q.copy(u.q0).premultiply(new THREE.Quaternion().setFromAxisAngle(u.spin.clone().normalize(), w));
+        });
+      }
+      frame(true);
+    };
+  }
+  return api;
 }

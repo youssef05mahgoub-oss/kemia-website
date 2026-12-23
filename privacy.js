@@ -36,7 +36,7 @@ const P = {
         'These companies may store data outside Egypt, under their own security and privacy terms.',
       ]],
       ['How long we keep it', [
-        'IP addresses used for the spam check are deleted after about an hour. Technical logs on our server are removed automatically after a few weeks.',
+        'The spam check keeps only a scrambled code made from your IP address, and clears it after about an hour, when the next message arrives. Technical logs on our server, which can include the IP address, are removed automatically after a few weeks.',
         'Your request is kept for up to 24 months after our last contact, so we can follow up. If you become a client, we keep what the work requires.',
       ]],
       ['Your rights', [
@@ -84,7 +84,7 @@ const P = {
         'الشركات دي ممكن تحفظ البيانات خارج مصر، حسب شروط الأمان والخصوصية الخاصة بيها.',
       ]],
       ['بنحتفظ بيها قد إيه', [
-        'عناوين الـ IP اللي بنستخدمها في فحص السبام بتتمسح بعد حوالي ساعة. والسجلات التقنية على السيرفر بتتمسح تلقائياً بعد كام أسبوع.',
+        'فحص السبام بيحتفظ بكود مشفّر بس معمول من عنوان الـ IP بتاعك، وبيتمسح بعد حوالي ساعة لما توصل الرسالة اللي بعدها. والسجلات التقنية على السيرفر، واللي ممكن يكون فيها عنوان الـ IP، بتتمسح تلقائياً بعد كام أسبوع.',
         'طلبك بيفضل محفوظ لحد 24 شهر من آخر تواصل بينا عشان نقدر نتابع معاك. ولو بقيت عميل، بنحتفظ باللي الشغل محتاجه.',
       ]],
       ['حقوقك', [
@@ -167,7 +167,7 @@ export function privacyHTML(lang) {
     <p class="intro">${esc(p.intro)}</p>${body}
     <p class="contact">${p.contact}</p>
   </main>
-  <footer>${ar ? '© 2026 كيميا' : '© 2026 KEMIA'}</footer>
+  <footer>© ${new Date().getFullYear()} ${ar ? 'كيميا' : 'KEMIA'}</footer>
   ${ANALYTICS}
 </body>
 </html>

@@ -51,7 +51,8 @@ function kemiaPages() {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  define: { __BAKE__: JSON.stringify(mode === 'bake') },
   base: './',
   publicDir: false,
   plugins: [kemiaPages()],
@@ -64,4 +65,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

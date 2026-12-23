@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { T } from './i18n.js';
+import { createLite } from './lite.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -137,11 +138,13 @@ function updateScene() {
 }
 function setScene() { updateScene(); }
 
-// Machines without a graphics card render WebGL in software, which is too slow for this
-// scene, so they get the page without the 3D (it still looks complete).
-function hasRealGPU() {
+// The live 3D needs WebGL 2 on a real graphics chip. Everything else gets the pre-rendered loop.
+function canRunLive() {
   try {
-    const gl = document.createElement('canvas').getContext('webgl');
+    if (sessionStorage.getItem('kemia3d') === 'loop') return false; // already proven too slow this visit
+  } catch { /* storage blocked: just measure again */ }
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2');
     if (!gl) return false;
     const ext = gl.getExtension('WEBGL_debug_renderer_info');
     const name = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '';
@@ -150,32 +153,89 @@ function hasRealGPU() {
   } catch { return false; }
 }
 
+const params = new URLSearchParams(location.search);
+const root = document.documentElement;
+const lite = createLite($('#lite'), { reduced });
+let live = null;      // the real-time 3D, once it has taken over
+let liveTried = '';   // why the live 3D is not running (shown by ?stats)
+
+// scene = whichever of the two is on screen; it receives scroll, pointer and resize.
+scene = lite;
+lite.setState(sceneState('hero')); lite.snap();
+{
+  const toScene = (x, y) => scene.setPointer((x / window.innerWidth) * 2 - 1, (y / window.innerHeight) * 2 - 1);
+  const touch = (e) => { const t = e.touches[0]; if (t) toScene(t.clientX, t.clientY); };
+  // Pointer (mouse or finger) drives the parallax and lets the particles part around it.
+  window.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') toScene(e.clientX, e.clientY); }, { passive: true });
+  window.addEventListener('touchstart', touch, { passive: true });
+  window.addEventListener('touchmove', touch, { passive: true });
+  window.addEventListener('touchend', () => scene.releasePointer(), { passive: true });
+  root.addEventListener('mouseleave', () => scene.releasePointer());
+  if (lenis) lenis.on('scroll', ({ velocity }) => scene.setVelocity(velocity));
+  let lastW = window.innerWidth;
+  window.addEventListener('resize', () => {
+    // Phones fire this whenever the address bar slides; only a real size change matters.
+    if (isTouch && window.innerWidth === lastW) return;
+    lastW = window.innerWidth;
+    lite.resize(); if (live) live.resize();
+    measureStops(); updateScene();
+  });
+}
+
+function useLoop(why) {
+  liveTried = why;
+  if (live) { live.dispose(); live = null; }
+  scene = lite;
+  root.classList.add('is-lite');
+  $('#gl').classList.remove('is-live');
+  updateScene(); lite.snap();
+  lite.play();
+}
+
 async function initScene() {
-  if (!new URLSearchParams(location.search).has('force3d') && !hasRealGPU()) {
-    document.documentElement.classList.add('no-webgl');
-    return false;
-  }
+  const pinned = params.has('force3d') ? Math.min(3, +params.get('force3d') || 0) : null;
+  if (params.has('loop')) return useLoop('asked for');
+  if (pinned == null && !canRunLive()) return useLoop('no suitable graphics chip');
+  let next = null;
   try {
     const { createScene } = await import('./scene.js');
-    scene = createScene($('#gl'), { reduced, mobile: isMobile(), debug: new URLSearchParams(location.search).has('debug3d') });
-    setScene(currentScene);
-    scene.snap();
-    scene.intro = 0;
-    window.addEventListener('resize', () => { scene.resize(); measureStops(); updateScene(); });
-    // Pointer (mouse or finger) drives the parallax and lets the particles part around it.
-    const toScene = (x, y) => scene.setPointer((x / window.innerWidth) * 2 - 1, (y / window.innerHeight) * 2 - 1);
-    window.addEventListener('pointermove', (e) => toScene(e.clientX, e.clientY), { passive: true });
-    window.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (t) toScene(t.clientX, t.clientY); }, { passive: true });
-    window.addEventListener('touchmove', (e) => { const t = e.touches[0]; if (t) toScene(t.clientX, t.clientY); }, { passive: true });
-    window.addEventListener('touchend', () => scene.releasePointer(), { passive: true });
-    document.documentElement.addEventListener('mouseleave', () => scene.releasePointer());
-    if (lenis) lenis.on('scroll', ({ velocity }) => scene.setVelocity(velocity));
-    return true;
+    const canvas = $('#gl');
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (live) useLoop('graphics chip reset'); }, { once: true });
+    const tooSlow = (why) => { try { sessionStorage.setItem('kemia3d', 'loop'); } catch { /* fine */ } useLoop(why); };
+    next = createScene(canvas, { reduced, mobile: isMobile(), debug: params.has('debug3d'), pinned, onTooSlow: () => tooSlow('became too slow') });
+    next.intro = 1; // the still picture has already made the entrance
+    scene = { ...lite, setState(s) { lite.setState(s); next.setState(s); } };
+    updateScene(); next.snap();
+    if (!(await next.warmUp())) { next.dispose(); return tooSlow('too slow'); }
+    updateScene(); next.snap();
+    live = scene = next;
+    root.classList.toggle('is-light', next.info.tier >= 2);
+    live.start();
+    $('#gl').classList.add('is-live');
+    lite.hide();
   } catch (err) {
-    console.warn('3D disabled:', err);
-    document.documentElement.classList.add('no-webgl');
-    return false;
+    console.warn('Live 3D unavailable, showing the loop:', err);
+    try { next?.dispose(); } catch { /* already gone */ }
+    useLoop('error');
   }
+}
+
+// kemialabs.com/?stats shows a small read-out, handy for checking a real phone.
+if (params.has('stats')) {
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;padding:8px 10px;border-radius:8px;background:#000c;color:#fff;font:12px/1.45 monospace;pointer-events:none;white-space:pre';
+  document.body.appendChild(box);
+  let n = 0, worst = 0, prev = performance.now(), from = prev;
+  const beat = (t) => {
+    n++; worst = Math.max(worst, t - prev); prev = t;
+    if (t - from > 1000) {
+      const i = live && live.info;
+      box.textContent = `${i ? `Live 3D, level ${4 - i.tier} of 4${i.fpsCap ? `, capped at ${i.fpsCap}` : ''}` : liveTried ? `Loop (${liveTried})` : 'Still picture, preparing'}\n${Math.round((n * 1000) / (t - from))} fps, slowest frame ${Math.round(worst)} ms${i ? `\ntest: ${i.history.map(([a, c]) => `L${4 - a} ${c}ms`).join('  ')}` : ''}\n${window.innerWidth}x${window.innerHeight} @${window.devicePixelRatio}`;
+      n = 0; worst = 0; from = t;
+    }
+    requestAnimationFrame(beat);
+  };
+  requestAnimationFrame(beat);
 }
 
 /* ==========================================================
@@ -198,12 +258,16 @@ function setupScroll() {
   });
 
   // Manifesto words light up with scroll
-  const words = () => $$('.manifesto__text .w');
+  const words = $$('.manifesto__text .w');
+  const lit = [];
   ScrollTrigger.create({
     trigger: '.manifesto__text', start: 'top 80%', end: 'bottom 45%', scrub: true,
     onUpdate: (self) => {
-      const ws = words(); const n = ws.length;
-      ws.forEach((w, i) => { w.style.opacity = Math.min(1, Math.max(0.14, (self.progress * n * 1.15 - i) * 0.6 + 0.14)); });
+      const n = words.length;
+      words.forEach((w, i) => {
+        const o = Math.min(1, Math.max(0.14, (self.progress * n * 1.15 - i) * 0.6 + 0.14)).toFixed(2);
+        if (lit[i] !== o) { lit[i] = o; w.style.opacity = o; } // touch only the words that change
+      });
     },
   });
 
@@ -211,23 +275,26 @@ function setupScroll() {
   // scrolls into view. (Hiding it only when the animation starts made it show, vanish and
   // rise again — the "plays twice" effect.)
   const REVEAL = '.h2, .offer, .card, .step, .why__item, .faq details, .demo__points li, .stat, .form, .contact__text, .demo__text, .label';
-  if (!reduced) {
-    gsap.set(REVEAL, { y: 36, opacity: 0, force3D: true });
-    gsap.set('.el', { y: 56, opacity: 0, force3D: true });
-    ScrollTrigger.batch(REVEAL, {
-      start: 'top 94%', once: true,
-      onEnter: (els) => gsap.to(els, { y: 0, opacity: 1, duration: 1.1, ease: 'power3.out', stagger: 0.07, overwrite: true, clearProps: 'transform,translate,rotate,scale,opacity' }),
-    });
-    ScrollTrigger.batch('.el', {
-      start: 'top 96%', once: true,
-      onEnter: (els) => gsap.to(els, { y: 0, opacity: 1, duration: 1.15, ease: 'power3.out', stagger: 0.06, overwrite: true, clearProps: 'transform,translate,rotate,scale,opacity' }),
-    });
-    // Anything already scrolled past (a reload halfway down the page) is shown straight away.
-    const showPassed = () => [...$$(REVEAL), ...$$('.el')].forEach((el) => {
-      if (el.getBoundingClientRect().bottom < 0 && +getComputedStyle(el).opacity < 1) gsap.set(el, { clearProps: 'transform,translate,rotate,scale,opacity' });
-    });
-    ScrollTrigger.addEventListener('refresh', showPassed);
-    showPassed();
+  if (!reduced && 'IntersectionObserver' in window) {
+    // Animated by the browser itself (off the main thread), not by script frame by frame, so
+    // blocks rise smoothly even while a slow phone is busy scrolling.
+    const els = [...new Set([...$$(REVEAL), ...$$('.el')])];
+    els.forEach((el) => { el.style.opacity = 0; });
+    const io = new IntersectionObserver((entries) => {
+      let n = 0;
+      entries.forEach(({ target: el, isIntersecting, boundingClientRect: r }) => {
+        if (!isIntersecting) return;
+        io.unobserve(el);
+        el.style.opacity = '';
+        if (r.bottom < 0) return; // already scrolled past: just show it
+        const tile = el.classList.contains('el');
+        el.animate(
+          [{ opacity: 0, transform: `translateY(${tile ? 56 : 36}px)` }, { opacity: 1, transform: 'none' }],
+          { duration: 1100, delay: Math.min(n++, 8) * 65, easing: 'cubic-bezier(.22, .8, .24, 1)', fill: 'backwards' },
+        );
+      });
+    }, { rootMargin: '100000px 0px -5% 0px' }); // the tall top margin counts everything above as seen
+    els.forEach((el) => io.observe(el));
   }
   gsap.fromTo('.contact__title > *', { yPercent: 100, opacity: 0 }, {
     yPercent: 0, opacity: 1, duration: 1.2, ease: 'expo.out', stagger: 0.12,
@@ -339,9 +406,10 @@ function fitWordmark() {
     probe.remove();
   }
   if (!wordWidth) return;
-  [['.wordmark', 1.0], ['.footer__word', 0.98]].forEach(([sel, k]) => {
+  // 0.97 leaves room for the last letter, which reaches slightly past its own box.
+  ['.wordmark', '.footer__word'].forEach((sel) => {
     const el = $(sel); if (!el) return;
-    el.style.fontSize = `${Math.floor(((el.parentElement.clientWidth * k) / wordWidth) * 100)}px`;
+    el.style.fontSize = `${Math.floor(((el.clientWidth * 0.97) / wordWidth) * 100)}px`;
   });
 }
 window.addEventListener('resize', () => { fitWordmark(); });
@@ -405,6 +473,12 @@ function playChat() {
    Contact form -> n8n webhook
    ========================================================== */
 const form = $('[data-form]');
+// Arabic (٠١٢) and Persian (۰۱۲) digits count as normal digits.
+const latinDigits = (s) => s.replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, (d) => d.charCodeAt(0) - 0x6f0);
+const markField = (input, bad) => {
+  input.closest('.field').classList.toggle('is-error', bad);
+  if (bad) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+};
 // Time trap: real visitors take a few seconds to fill the form; scripts posting straight to the webhook don't send this at all.
 let formSeenAt = 0;
 const markFormSeen = () => { if (!formSeenAt) formSeenAt = Date.now(); };
@@ -417,13 +491,19 @@ form.addEventListener('submit', async (e) => {
   const fd = new FormData(form);
   if (fd.get('website')) return; // bot honeypot
   const name = (fd.get('name') || '').trim();
-  const phone = (fd.get('phone') || '').trim();
-  $$('.field', form).forEach((f) => f.classList.remove('is-error'));
-  if (!name || phone.replace(/\D/g, '').length < 8) {
-    if (!name) form.name.closest('.field').classList.add('is-error');
-    if (phone.replace(/\D/g, '').length < 8) form.phone.closest('.field').classList.add('is-error');
+  const phone = latinDigits((fd.get('phone') || '').trim());
+  const email = (fd.get('email') || '').trim();
+  const bad = [
+    [form.elements.name, !name, 'form.required'],
+    [form.elements.phone, phone.replace(/\D/g, '').length < 8, 'form.required'],
+    [form.elements.email, !!email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email), 'form.badEmail'],
+  ];
+  bad.forEach(([input, isBad]) => markField(input, isBad));
+  const first = bad.find(([, isBad]) => isBad);
+  if (first) {
     status.className = 'form__status err';
-    status.textContent = t['form.required'];
+    status.textContent = t[first[2]];
+    first[0].focus();
     return;
   }
   const btn = form.querySelector('button[type=submit]');
@@ -436,7 +516,7 @@ form.addEventListener('submit', async (e) => {
     name,
     business: (fd.get('business') || '').trim(),
     phone,
-    email: (fd.get('email') || '').trim(),
+    email,
     services: fd.getAll('services').map((k) => T.en[`svc.${k}.name`]).join(', '),
     message: (fd.get('message') || '').trim(),
     language: lang,
@@ -474,10 +554,18 @@ form.addEventListener('submit', async (e) => {
   }
 });
 
+// Endless little animations (pulses, marquee) rest while their section is off screen.
+if ('IntersectionObserver' in window) {
+  const rest = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle('is-away', !e.isIntersecting)), { rootMargin: '10% 0px' });
+  $$('main > *, .footer').forEach((el) => rest.observe(el));
+}
+
 /* ==========================================================
    Boot: loader -> intro
    ========================================================== */
 async function boot() {
+  // Keeps the year right between updates.
+  $$('[data-i18n="hero.vol"], [data-i18n="foot.rights"]').forEach((el) => { el.textContent = T[lang][el.dataset.i18n]; });
   splitWords($('.manifesto__text'));
   bindCursorTargets();
   const pct = $('.loader__pct');
@@ -505,14 +593,12 @@ async function boot() {
     .from('.wordmark span', { yPercent: 110, duration: 1.3, stagger: 0.05 }, 0.3)
     .from('.hero__title .line > *', { yPercent: 110, duration: 1.2, stagger: 0.08 }, 0.4)
     .from('.kicker, .hero__sub, .hero__ctas, .hero__stat > *, .hero__meta, .nav > *', { y: 24, opacity: 0, duration: 1, stagger: 0.04 }, 0.55);
-  // The 3D starts once the page is showing, so building it never delays the first paint.
-  tl.add(() => {
-    // Wait two frames so the revealed page paints before the 3D compiles its shaders.
-    requestAnimationFrame(() => requestAnimationFrame(async () => {
-      const ok = await initScene();
-      if (ok && scene) gsap.to(scene, { intro: 1, duration: reduced ? 0.2 : 2.2, ease: 'power3.out' });
-    }));
-  }, reduced ? 0.25 : 0.85);
+  // The live 3D is built after the entrance has finished, behind the still picture, so neither
+  // the headline nor the object ever stutters while it gets ready.
+  const later = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 1200 }) : (fn) => setTimeout(fn, 60);
+  tl.add(() => later(initScene));
+  // Very slow connection: the page already opened by itself, so don't play the entrance over it.
+  if (performance.now() > 6000) tl.progress(1);
 }
 
 boot();

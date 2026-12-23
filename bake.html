@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8"><title>bake</title>
+<link rel="stylesheet" href="./style.css">
+<style>html,body{margin:0;background:none!important}#c{position:static;width:960px;height:960px;display:block}</style>
+<canvas id="c"></canvas>
+<script type="module">
+  import { createScene } from './scene.js';
+  const o = new URLSearchParams(location.search);
+  await document.fonts.load('800 112px "Archivo Variable"', 'AgAI');
+  const s = createScene(document.getElementById('c'), { mobile: o.has('mobile'), loop: o.has('loop'), pinned: 0 });
+  s.setState({ x: 0, y: 0, s: 0.86, explode: 0, chain: 0, dark: 0, sweepY: 0 });
+  s.snap();
+  await s.warmUp();
+  window.shot = (p) => { s.bake(p); return document.getElementById('c').toDataURL('image/png'); };
+  window.ready = true;
+</script>

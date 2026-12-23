@@ -1,4 +1,5 @@
 // All website copy, English + Arabic. Keys are used by [data-i18n] in index.html.
+const YEAR = new Date().getFullYear();
 export const SERVICES = [
   { n: '01', sym: 'Ag', key: 'agents' },
   { n: '02', sym: 'Vo', key: 'voice' },
@@ -43,7 +44,7 @@ export const T = {
     'hero.statText': 'Replies in seconds, in whatever language your customers speak.',
     'hero.langMore': '+ any language',
     'hero.scroll': 'Scroll to transmute',
-    'hero.vol': 'Vol. 01 — 2026',
+    'hero.vol': `Vol. 01 — ${YEAR}`,
 
     'marquee': 'AI agents ✦ WhatsApp bots ✦ Voice agents ✦ Automation ✦ CRM ✦ Websites ✦ SEO & Maps ✦ Content ✦ AI visuals ✦ AI video ads ✦ Paid ads ✦ Brand strategy ✦',
 
@@ -197,10 +198,11 @@ export const T = {
     'form.consent': 'We only use your details to reply to you.',
     'form.privacyLink': 'Privacy policy',
     'form.required': 'Please add your name and phone number.',
+    'form.badEmail': 'That email looks incomplete. Fix it, or leave it empty.',
 
     'foot.tag': 'AI studio — Cairo, Egypt',
     'foot.made': 'Made with alchemy in Cairo.',
-    'foot.rights': '© 2026 KEMIA. All rights reserved.',
+    'foot.rights': `© ${YEAR} KEMIA. All rights reserved.`,
     'foot.privacy': 'Privacy',
   },
 
@@ -232,7 +234,7 @@ export const T = {
     'hero.statText': 'بيرد في ثواني، بالمصري وبأي لغة عميلك بيتكلمها.',
     'hero.langMore': '+ أي لغة',
     'hero.scroll': 'انزل تحت',
-    'hero.vol': 'العدد 01 — 2026',
+    'hero.vol': `العدد 01 — ${YEAR}`,
 
     'marquee': 'شات بوت ✦ بوت واتساب ✦ بوت مكالمات ✦ أوتوميشن ✦ متابعة العملاء ✦ تصميم مواقع ✦ SEO وجوجل ماب ✦ كونتنت ✦ صور بالذكاء الاصطناعي ✦ فيديو بالذكاء الاصطناعي ✦ إعلانات ممولة ✦ براندنج ✦',
 
@@ -386,10 +388,11 @@ export const T = {
     'form.consent': 'بنستخدم بياناتك بس عشان نرد عليك.',
     'form.privacyLink': 'سياسة الخصوصية',
     'form.required': 'اكتب اسمك ورقم موبايلك لو سمحت.',
+    'form.badEmail': 'الإيميل شكله ناقص. ظبطه أو سيبه فاضي.',
 
     'foot.tag': 'استوديو ذكاء اصطناعي في القاهرة',
     'foot.made': 'معمول بحب وشوية كيمياء في القاهرة.',
-    'foot.rights': '© 2026 كيميا. كل الحقوق محفوظة.',
+    'foot.rights': `© ${YEAR} كيميا. كل الحقوق محفوظة.`,
     'foot.privacy': 'الخصوصية',
   },
 };
