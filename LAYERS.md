@@ -1,6 +1,6 @@
 # KEMIA website — layer status (re-audit 3 Dec 2026, updated after launch prep)
 
-Track: SITE + AUTOMATION (static Vite site on GitHub Pages; lead form → n8n on Contabo → Google Sheet + Gmail).
+Track: SITE + AUTOMATION (static Vite site on Cloudflare; lead form → n8n on Contabo → Google Sheet + Gmail).
 
 | Layer | Applies | Status | Proof | Fix |
 |---|---|---|---|---|
@@ -12,10 +12,10 @@ Track: SITE + AUTOMATION (static Vite site on GitHub Pages; lead form → n8n on
 | 2 Secrets | yes | ✅ | no keys in code; Turnstile secret not needed yet | — |
 | 3 Data (Sheet) | light | ✅ | test rows removed (only real leads left); Google keeps version history | — |
 | 4 Access | light | ✅ | sheet shared with service account only | — |
-| 5 Hosting & domain | yes | ❌ | kemialabs.com not resolving yet; site still on github.io | finish purchase, connect domain |
+| 5 Hosting & domain | yes | ✅ | kemialabs.com on Cloudflare Workers static files, auto-deploy from `main`; GitHub Pages kept as standby (Dec 2026) | — |
 | 6 Background work | light | ✅ | n8n | — |
 | 7 Version control & CI | yes | ✅ | every change committed; build now runs scripts/check-dist.mjs and blocks deploy if a key part is missing | — |
-| 8 Security | yes | ⚠️ | only HSTS header; npm audit dev-server warnings (need Vite 6+) | Cloudflare headers after domain |
+| 8 Security | yes | ✅ | CSP, HSTS, frame, nosniff, referrer and permissions headers from `headers.js`, checked on every build | npm audit dev-server warnings (need Vite 6+) |
 | 8A n8n backend | yes | ✅ | direct bot POST → 400 (3 Dec); honeypot + timer server-side; RAW sheet writes; escaped email | Turnstile after domain |
 | 9 Rate limiting | yes | ✅ | 6th submit in 10 min → 429 (2 Dec) | — |
 | 10 Caching | yes | ✅ | unchanged | — |

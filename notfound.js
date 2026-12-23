@@ -1,4 +1,4 @@
-// The 404 page GitHub Pages shows for any address that doesn't exist.
+// The 404 page the host shows for any address that doesn't exist.
 // Self-contained (no build assets), because it can be served from any depth of the site.
 export function notFoundHTML() {
   return `<!doctype html>

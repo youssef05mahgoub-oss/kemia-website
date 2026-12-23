@@ -18,7 +18,7 @@ const P = {
       ['What we collect', [
         '<b>What you type into the contact form:</b> your name, business name, phone number, email (optional), the services you pick and your message.',
         '<b>Added automatically when you send the form:</b> the page and language you used, the time you sent it, how long the form took to fill in, and your IP address. We use these only to stop spam and fake submissions.',
-        '<b>When you visit:</b> our host, GitHub Pages, keeps standard technical logs (such as IP addresses) to run and protect its service.',
+        '<b>When you visit:</b> our host, Cloudflare, processes standard technical data (such as IP addresses) to deliver and protect the site.',
         '<b>Visit statistics:</b> we use Cloudflare Web Analytics to count visits, see which pages are read and how fast they load. It sets no cookies, does not build a profile of you and does not follow you to other sites.',
         'The site sets no cookies and has no advertising trackers.',
       ]],
@@ -30,7 +30,7 @@ const P = {
       ['Who handles it for us', [
         '<b>Our automation server</b> (n8n, hosted by Contabo) receives the form.',
         '<b>Google</b> stores your request in a Google Sheet only our team can open, and sends us an email notification through Gmail.',
-        '<b>GitHub</b> hosts this website.',
+        '<b>Cloudflare</b> hosts this website.',
         '<b>Cloudflare</b> counts visits anonymously (Web Analytics).',
         '<b>WhatsApp (Meta)</b>, when we message you there.',
         'These companies may store data outside Egypt, under their own security and privacy terms.',
@@ -66,7 +66,7 @@ const P = {
       ['بنجمع إيه', [
         '<b>اللي بتكتبه في فورم التواصل:</b> اسمك، اسم البيزنس، رقم الموبايل، الإيميل (اختياري)، الخدمات اللي اخترتها، ورسالتك.',
         '<b>بيتضاف تلقائياً لما تبعت الفورم:</b> الصفحة واللغة اللي استخدمتها، وقت الإرسال، الوقت اللي خدته في ملء الفورم، وعنوان الـ IP بتاعك. بنستخدمهم بس عشان نوقف السبام والطلبات المزيفة.',
-        '<b>لما تزور الموقع:</b> الاستضافة بتاعتنا (GitHub Pages) بتحتفظ بسجلات تقنية عادية (زي عناوين الـ IP) عشان تشغّل وتحمي خدمتها.',
+        '<b>لما تزور الموقع:</b> الاستضافة بتاعتنا (Cloudflare) بتستخدم بيانات تقنية عادية (زي عناوين الـ IP) عشان توصّلك الموقع وتحميه.',
         '<b>إحصائيات الزيارات:</b> بنستخدم Cloudflare Web Analytics عشان نعرف عدد الزيارات، الصفحات اللي بتتقري، وسرعة تحميلها. مش بيستخدم كوكيز، ومش بيعمل ملف عنك، ومش بيتابعك على مواقع تانية.',
         'الموقع مش بيستخدم كوكيز ومفيهوش أي أدوات تتبع إعلانية.',
       ]],
@@ -78,7 +78,7 @@ const P = {
       ['مين بيتعامل معاها بالنيابة عننا', [
         '<b>سيرفر الأوتوميشن بتاعنا</b> (n8n، مستضاف عند Contabo) هو اللي بيستقبل الفورم.',
         '<b>جوجل</b> بتحفظ طلبك في Google Sheet محدش يقدر يفتحه غير فريقنا، وبتبعتلنا إشعار بالإيميل عن طريق Gmail.',
-        '<b>GitHub</b> بيستضيف الموقع.',
+        '<b>Cloudflare</b> بيستضيف الموقع.',
         '<b>Cloudflare</b> بيعد الزيارات من غير ما يعرف أنت مين (Web Analytics).',
         '<b>واتساب (Meta)</b> لما نكلمك هناك.',
         'الشركات دي ممكن تحفظ البيانات خارج مصر، حسب شروط الأمان والخصوصية الخاصة بيها.',

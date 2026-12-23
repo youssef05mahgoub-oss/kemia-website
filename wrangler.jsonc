@@ -1,0 +1,11 @@
+{
+  // Hosting: Cloudflare Workers static assets (no server code). Every push to main builds and deploys.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "kemia-website",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

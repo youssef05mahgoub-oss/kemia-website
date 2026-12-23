@@ -16,6 +16,10 @@ npm run dev      # http://localhost:5173
 npm run build    # outputs to dist/
 ```
 
+## Hosting
+
+kemialabs.com runs on Cloudflare (Worker `kemia-website`, static files only). Every push to `main` builds and publishes it: build command `npm run build`, deploy command `npx wrangler deploy`. To undo a bad release: Cloudflare > Workers & Pages > kemia-website > Deployments > roll back.
+
 ## Files
 
 | File | What it does |
@@ -28,8 +32,10 @@ npm run build    # outputs to dist/
 | `lite.js`, `3d/` | Still picture and pre-rendered loop of the 3D object, for first paint and weak devices |
 | `main.js` | Loader, smooth scroll, section → 3D states, language switch, chat demo, form |
 | `kemia-logo.svg`, `kemia-mark.svg`, `favicon.svg` | Logo, mark and browser icon |
-| `og.mjs` | Renders the social share image (`og.jpg`) from the live hero during deploy |
-| `.github/workflows/deploy.yml` | Builds and publishes to GitHub Pages on every push to `main` |
+| `og.mjs`, `og.jpg` | Social share image, and the script that renders it from the hero (re-run it when the hero changes) |
+| `wrangler.jsonc` | Cloudflare hosting settings |
+| `headers.js` | Security and caching headers, written to `dist/_headers`. If the site ever loads something from a new address, add it to the policy here or browsers will block it |
+| `.github/workflows/deploy.yml` | Publishes the same build to GitHub Pages, kept as a standby copy |
 
 ## Brand
 
