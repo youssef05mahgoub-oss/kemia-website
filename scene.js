@@ -845,6 +845,7 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
   // Stops while the tab is hidden; with reduced motion it only renders while something
   // changes; if frames start running late it lightens the scene instead of stuttering.
   let running = !document.hidden;
+  let hold = false; // true while something opaque covers the whole screen
   let started = false, dead = false;
   let lastFrame = 0;
   let wake = 1;
@@ -870,7 +871,7 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
   const loop = (now) => {
     if (dead) return;
     requestAnimationFrame(loop);
-    if (!running) return;
+    if (!running || hold) return;
     if (fpsCap && now - lastFrame < 1000 / fpsCap - 4) return;
     if (reduced && cur.intro >= 1 && wake <= 0) return;
     if (pinned == null && !reduced && lastFrame && cur.intro >= 1) watch(now);
@@ -888,6 +889,7 @@ export function createScene(canvas, { reduced = false, mobile = false, debug = f
     start() { if (started) return; started = true; clock.getDelta(); requestAnimationFrame(loop); },
     dispose() { dead = true; document.removeEventListener('visibilitychange', onVisibility); renderer.dispose(); renderer.forceContextLoss(); },
     get info() { return { tier, fpsCap, dpr: renderer.getPixelRatio(), history }; },
+    setHold(v) { if (hold === v) return; hold = v; samples = []; lastFrame = 0; clock.getDelta(); wake = 3; },
     setState(s) { Object.assign(target, s); wake = 3; },
     setPointer(x, y) { pointer.x = x; pointer.y = y; pointerActive = true; if (reduced) wake = Math.max(wake, 1); },
     releasePointer() { pointerActive = false; pointerLinger = 0.6; },

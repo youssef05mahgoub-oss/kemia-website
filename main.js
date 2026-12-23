@@ -6,7 +6,7 @@ import { createLite } from './lite.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const CONTACT_EMAIL = 'kemialabs@gmail.com';
+const CONTACT_EMAIL = 'hello@kemialabs.com';
 const WEBHOOK = 'https://vmi3330209.contaboserver.net/webhook/kemia-website-lead';
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
@@ -63,6 +63,8 @@ $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
 let scene = null;
 const SCENES = {
   hero:      { x: 0.22, y: -0.1, s: 0.8, explode: 0, chain: 0, dark: 0, sweepY: 0 },
+  render:    { x: 0.62, y: 0.4, s: 0.5, explode: 0.1, chain: 0, dark: 1, sweepY: 0 },
+  rendered:  { x: 1.9, y: 0.4, s: 0.5, explode: 0.1, chain: 0, dark: 1, sweepY: 0 }, // steps off screen beside the text
   manifesto: { x: 0.6, y: -0.45, s: 0.5, explode: 0.1, chain: 1, dark: 0, sweepY: -0.58 },
   services:  { x: 0.05, y: -0.3, s: 1.0, explode: 0.9, chain: 1, dark: 1, sweepY: -0.45 },
   demo:      { x: 0.1, y: -0.32, s: 0.55, explode: 0.15, chain: 0, dark: 1, sweepY: 0 },
@@ -75,6 +77,7 @@ const SCENES = {
 // On phones the text fills the width, so the object moves into the gaps.
 const MOBILE = {
   hero:      { x: 0.05, y: -0.5, s: 0.9 },
+  render:    { x: 0.8, y: 0.72, s: 0.6 },
   manifesto: { x: 0.3, y: -0.6, s: 0.8, sweepY: -0.32 },
   services:  { x: 0, y: -0.2, s: 1.2, sweepY: -0.4 },
   demo:      { x: 0.8, y: -0.72, s: 0.6 },
@@ -280,7 +283,7 @@ function setupScroll() {
   // Reveals: each element is hidden *before* it reaches the screen and rises once when it
   // scrolls into view. (Hiding it only when the animation starts made it show, vanish and
   // rise again — the "plays twice" effect.)
-  const REVEAL = '.h2, .offer, .card, .step, .why__item, .faq details, .demo__points li, .stat, .form, .contact__text, .demo__text, .label';
+  const REVEAL = '.h2, .rdr__text, .rdr__copy, .rdr__get li, .compare, .offer, .card, .step, .why__item, .faq details, .demo__points li, .stat, .form, .contact__text, .demo__text, .label';
   if (!reduced && 'IntersectionObserver' in window) {
     // Animated by the browser itself (off the main thread), not by script frame by frame, so
     // blocks rise smoothly even while a slow phone is busy scrolling.
@@ -559,6 +562,28 @@ form.addEventListener('submit', async (e) => {
     label.textContent = t['form.send'];
   }
 });
+
+// Buttons that already know what the visitor wants tick that service in the form.
+$$('[data-pick]').forEach((a) => a.addEventListener('click', () => {
+  const box = form.querySelector(`input[name="services"][value="${a.dataset.pick}"]`);
+  if (box) box.checked = true;
+}));
+
+/* ==========================================================
+   3D rendering showcase (its code and pictures load when it is about a screen away)
+   ========================================================== */
+const rdr = $('#render');
+const openShowcase = () => import('./tour.js').then(({ createTour, createCompare }) => {
+  createTour($('[data-tour]'), { t: T[lang], reduced, onCover: (covered) => { if (live) live.setHold(covered); } });
+  createCompare($('[data-compare]'));
+  bindCursorTargets();
+}).catch(() => {}); // without it, the pictures still show
+if ('IntersectionObserver' in window) {
+  const near = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) { near.disconnect(); openShowcase(); }
+  }, { rootMargin: '100% 0px' });
+  near.observe(rdr);
+} else openShowcase();
 
 // Endless little animations (pulses, marquee) rest while their section is off screen.
 if ('IntersectionObserver' in window) {

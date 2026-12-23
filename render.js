@@ -32,7 +32,7 @@ export const pageUrl = (lang) => (lang === 'ar' ? `${SITE}ar/` : SITE);
 export function headHTML(lang) {
   const t = T[lang];
   const url = pageUrl(lang);
-  const faq = [1, 2, 3, 4, 5].map((i) => ({
+  const faq = [6, 1, 2, 3, 4, 5].map((i) => ({
     '@type': 'Question',
     name: t[`faq.${i}.q`],
     acceptedAnswer: { '@type': 'Answer', text: t[`faq.${i}.a`] },
@@ -52,7 +52,7 @@ export function headHTML(lang) {
         slogan: lang === 'ar' ? 'بنحوّل الروتين لدهب.' : 'We turn busywork into gold.',
         address: { '@type': 'PostalAddress', addressLocality: 'Cairo', addressCountry: 'EG' },
         areaServed: { '@type': 'Country', name: 'Egypt' },
-        email: 'kemialabs@gmail.com',
+        email: 'hello@kemialabs.com',
         knowsLanguage: ['ar', 'en'],
         hasOfferCatalog: {
           '@type': 'OfferCatalog',

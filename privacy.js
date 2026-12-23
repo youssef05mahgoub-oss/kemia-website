@@ -2,7 +2,7 @@
 // Have a lawyer review it before paid campaigns.
 import { SITE, esc } from './render.js';
 
-export const CONTACT_EMAIL = 'kemialabs@gmail.com';
+export const CONTACT_EMAIL = 'hello@kemialabs.com';
 export const PRIVACY_UPDATED = { en: '24 December 2026', ar: '24 ديسمبر 2026' };
 const ANALYTICS = `<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d50c24f6f175443caeb5ca2f830fb976"}'></script>`;
 

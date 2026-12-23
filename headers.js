@@ -9,7 +9,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self' data:",
-  "media-src 'self'",
+  "media-src 'self' blob:",
   "connect-src 'self' https://vmi3330209.contaboserver.net https://cloudflareinsights.com",
   "manifest-src 'self'",
   "form-action 'self'",
@@ -32,6 +32,10 @@ export const headersFile = () => `/*
   Cache-Control: public, max-age=604800
 
 /assets/*.webp
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
+/assets/*.mp4
   ! Cache-Control
   Cache-Control: public, max-age=604800
 

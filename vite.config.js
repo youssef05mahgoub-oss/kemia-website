@@ -17,6 +17,7 @@ function localize(html, lang) {
   html = html.replace(/(<([a-z0-9]+)\b[^>]*?\bdata-i18n="([^"]+)"[^>]*>)([\s\S]*?)(<\/\2>)/g,
     (m, open, tag, key, inner, close) => (t[key] == null ? m : open + esc(t[key]) + close));
   html = html.replace(/(\bdata-i18n-label="([^"]+)"\s+aria-label=")[^"]*"/g, (m, pre, key) => `${pre}${esc(t[key])}"`);
+  html = html.replace(/(\bdata-i18n-alt="([^"]+)"\s+alt=")[^"]*"/g, (m, pre, key) => `${pre}${esc(t[key])}"`);
   return html;
 }
 

@@ -48,3 +48,10 @@ kemialabs.com runs on Cloudflare (Worker `kemia-website`, static files only). Ev
 | Elixir (glow) | `#8AF5FF` |
 
 Type: Archivo (display, variable width), Manrope (body), JetBrains Mono (labels), Alexandria + IBM Plex Sans Arabic (Arabic).
+
+## 3D rendering showcase
+
+- `tour.js` + `render/`: aerial → fly-in film → villa → 360° rooms, and the grey model / final render slider. It loads only when a visitor gets near the section.
+- Villas, rooms and the direction each room opens on are listed at the top of `tour.js`; all wording is in `i18n.js` (`rdr.*`).
+- 360° images are 4096×2048 equirectangular WebP. Fly-in films start on the aerial picture and end exactly on the villa picture, so there is no visible cut. Phones get the `-720` films.
+- A link with `data-pick="render"` ticks that service in the contact form.

@@ -33,6 +33,7 @@
       <span>KEMIA</span>
     </a>
     <nav class="nav__links" aria-label="Main">
+      <a href="#render" data-i18n="nav.render">3D Rendering</a>
       <a href="#services" data-i18n="nav.services">Services</a>
       <a href="#work" data-i18n="nav.work">Work</a>
       <a href="#process" data-i18n="nav.process">Process</a>
@@ -45,6 +46,7 @@
     </div>
   </header>
   <div class="menu" id="menu" inert>
+    <a href="#render" data-i18n="nav.render">3D Rendering</a>
     <a href="#services" data-i18n="nav.services">Services</a>
     <a href="#work" data-i18n="nav.work">Work</a>
     <a href="#process" data-i18n="nav.process">Process</a>
@@ -65,7 +67,7 @@
           </h1>
           <p class="hero__sub" data-i18n="hero.sub">AI agents, automations, websites and content — built in Cairo, working for your business around the clock.</p>
           <div class="hero__ctas">
-            <a href="#services" class="btn btn--ghost" data-cursor="Explore"><span class="toggle"><i></i></span><span data-i18n="hero.cta1">See the formulas</span></a>
+            <a href="#render" class="btn btn--ghost" data-cursor="Explore"><span class="toggle"><i></i></span><span data-i18n="hero.cta1">See the formulas</span></a>
             <a href="#contact" class="btn btn--pill" data-cursor="Let's go"><span data-i18n="hero.cta2">Start a project</span><i class="btn__dot"></i></a>
           </div>
         </div>
@@ -73,7 +75,7 @@
           <div class="hero__statNum" data-i18n="hero.stat">24/7</div>
           <p class="hero__statLabel" data-i18n="hero.statLabel">Your AI never sleeps.</p>
           <p class="hero__statText" data-i18n="hero.statText">Replies in seconds — in Egyptian Arabic, English and Franco.</p>
-          <div class="hero__langs"><span>AR</span><span>EN</span><span>3arabi</span><span data-i18n="hero.langMore">+ any language</span></div>
+          <div class="hero__langs"><span>4K</span><span data-i18n="hero.langMore">360° tours</span></div>
         </aside>
       </div>
       <div class="hero__meta">
@@ -88,6 +90,63 @@
     <div class="marquee" aria-hidden="true">
       <div class="marquee__track"><span data-i18n="marquee"></span><span data-i18n="marquee"></span><span data-i18n="marquee"></span></div>
     </div>
+
+    <!-- 3D RENDERING -->
+    <section class="rdr dark" id="render" data-scene="render">
+      <div class="section-head rdr__head">
+        <p class="label mono" data-i18n="rdr.label">( 3D rendering )</p>
+        <h2 class="h2" data-i18n="rdr.title">Sell it before it’s built.</h2>
+        <p class="rdr__text" data-i18n="rdr.text"></p>
+      </div>
+      <div class="tour" data-tour data-state="plan">
+        <div class="tour__plane">
+          <img class="tour__plan" src="./render/plan.webp" srcset="./render/plan-900.webp 900w, ./render/plan.webp 2400w" sizes="(max-width: 900px) 240vw, 100vw" width="2400" height="1350" data-i18n-alt="rdr.alt" alt="" loading="lazy" decoding="async">
+          <video class="tour__film" muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+          <img class="tour__villa" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" width="2400" height="1350" alt="">
+          <button class="tour__pin" type="button" data-villa="beach" style="left:7.4%;top:72.4%"><i></i><span data-i18n="rdr.beach"></span></button>
+          <button class="tour__pin tour__pin--low" type="button" data-villa="lagoon" style="left:28.6%;top:51.6%"><i></i><span data-i18n="rdr.lagoon"></span></button>
+          <button class="tour__pin tour__pin--up" type="button" data-villa="garden" style="left:25.2%;top:47.6%"><i></i><span data-i18n="rdr.garden"></span></button>
+          <button class="tour__enter" type="button" data-cursor="" hidden><i></i><span data-i18n="rdr.enter"></span></button>
+        </div>
+        <canvas class="tour__pano" tabindex="0" role="img" data-i18n-label="rdr.pano" aria-label=""></canvas>
+        <div class="tour__dark" aria-hidden="true"></div>
+        <p class="tour__tag mono" data-i18n="rdr.tag"></p>
+        <p class="tour__drag mono" aria-hidden="true"><i></i><span data-i18n="rdr.drag"></span></p>
+        <div class="tour__bar">
+          <button class="tour__back" type="button" hidden><i></i><span data-i18n="rdr.back"></span></button>
+          <p class="tour__caption" aria-live="polite" data-i18n="rdr.tag"></p>
+          <div class="tour__chips"></div>
+        </div>
+      </div>
+      <p class="rdr__note mono" data-i18n="rdr.note"></p>
+      <div class="rdr__how" data-scene="rendered">
+        <div class="compare" data-compare>
+          <img src="./render/garden-final.webp" width="1600" height="900" alt="" loading="lazy" decoding="async">
+          <div class="compare__top"><img src="./render/garden-model.webp" width="1600" height="900" alt="" loading="lazy" decoding="async"></div>
+          <span class="compare__tag compare__tag--a mono" data-i18n="rdr.before"></span>
+          <span class="compare__tag compare__tag--b mono" data-i18n="rdr.after"></span>
+          <i class="compare__bar" aria-hidden="true"></i>
+          <input type="range" min="0" max="100" value="52" step="0.5" dir="ltr" data-i18n-label="rdr.slide" aria-label="">
+        </div>
+        <div class="rdr__copy">
+          <h3 class="rdr__h3" data-i18n="rdr.cmpTitle"></h3>
+          <p data-i18n="rdr.cmpText"></p>
+        </div>
+      </div>
+      <ul class="rdr__get">
+        <li><i>01</i><h3 data-i18n="rdr.g1.t"></h3><p data-i18n="rdr.g1.d"></p></li>
+        <li><i>02</i><h3 data-i18n="rdr.g2.t"></h3><p data-i18n="rdr.g2.d"></p></li>
+        <li><i>03</i><h3 data-i18n="rdr.g3.t"></h3><p data-i18n="rdr.g3.d"></p></li>
+        <li><i>04</i><h3 data-i18n="rdr.g4.t"></h3><p data-i18n="rdr.g4.d"></p></li>
+      </ul>
+      <div class="offer">
+        <div class="offer__copy">
+          <h3 class="offer__title" data-i18n="rdr.ctaTitle"></h3>
+          <p class="offer__text" data-i18n="rdr.ctaText"></p>
+        </div>
+        <a href="#contact" class="btn btn--molten offer__btn" data-pick="render" data-cursor="Let's go"><span data-i18n="rdr.cta"></span><i class="btn__dot"></i></a>
+      </div>
+    </section>
 
     <!-- MANIFESTO -->
     <section class="manifesto" data-scene="manifesto">
@@ -144,6 +203,12 @@
         <h2 class="h2" data-i18n="work.title">Proof, not promises.</h2>
       </div>
       <div class="work__grid">
+        <a class="card card--wide" href="#render" data-cursor="Step in">
+          <div class="card__art card__art--photo"><img src="./render/villa-beach.webp" width="2400" height="1350" alt="" loading="lazy" decoding="async" style="object-position: 50% 45%"></div>
+          <p class="mono card__type" data-i18n="work.0.type"></p>
+          <h3 data-i18n="work.0.name"></h3>
+          <p data-i18n="work.0.desc"></p>
+        </a>
         <article class="card card--a" data-cursor="View">
           <div class="card__art card__art--photo"><img src="./work/clinic-1600.webp" srcset="./work/clinic-900.webp 900w, ./work/clinic-1600.webp 1600w" sizes="(max-width: 900px) 92vw, 46vw" width="1600" height="893" alt="" loading="lazy" decoding="async"></div>
           <p class="mono card__type" data-i18n="work.1.type"></p>
@@ -212,6 +277,7 @@
         <h2 class="h2" data-i18n="faq.title">Before you ask.</h2>
       </div>
       <div class="faq__list">
+        <details><summary><span data-i18n="faq.6.q"></span><i></i></summary><p data-i18n="faq.6.a"></p></details>
         <details><summary><span data-i18n="faq.1.q"></span><i></i></summary><p data-i18n="faq.1.a"></p></details>
         <details><summary><span data-i18n="faq.2.q"></span><i></i></summary><p data-i18n="faq.2.a"></p></details>
         <details><summary><span data-i18n="faq.3.q"></span><i></i></summary><p data-i18n="faq.3.a"></p></details>
@@ -247,7 +313,7 @@
           <p class="form__status" role="status" aria-live="polite"></p>
         </div>
         <p class="form__consent"><span data-i18n="form.consent">We only use your details to reply to you.</span> <a href="./privacy/" data-i18n="form.privacyLink">Privacy policy</a></p>
-        <p class="form__alt"><span data-i18n="form.alt">Prefer email?</span> <a href="mailto:kemialabs@gmail.com" dir="ltr" data-cursor="Email">kemialabs@gmail.com</a></p>
+        <p class="form__alt"><span data-i18n="form.alt">Prefer email?</span> <a href="mailto:hello@kemialabs.com" dir="ltr" data-cursor="Email">hello@kemialabs.com</a></p>
       </form>
     </section>
   </main>
@@ -259,6 +325,7 @@
         <p class="footer__made" data-i18n="foot.made">Made with alchemy in Cairo.</p>
       </div>
       <nav class="footer__links">
+        <a href="#render" data-i18n="nav.render">3D Rendering</a>
         <a href="#services" data-i18n="nav.services">Services</a>
         <a href="#work" data-i18n="nav.work">Work</a>
         <a href="#process" data-i18n="nav.process">Process</a>
