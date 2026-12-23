@@ -4,7 +4,7 @@ import { SITE, esc } from './render.js';
 
 export const CONTACT_EMAIL = 'kemialabs@gmail.com';
 export const PRIVACY_UPDATED = { en: '3 December 2026', ar: '3 ديسمبر 2026' };
-const ANALYTICS = `<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2d0a3e9093d84fa8bf7dcdd42dcec75d"}'></script>`;
+const ANALYTICS = `<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d50c24f6f175443caeb5ca2f830fb976"}'></script>`;
 
 const P = {
   en: {
